@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5f2">
+  <title>Mi espacio de estudio · DAW</title>
+  <style>
+    :root {
+      --ink: #383746;
+      --muted: #777586;
+      --paper: #fffdfb;
+      --lavender: #e9e3f6;
+      --pink: #f7e3e7;
+      --mint: #e1f0e9;
+      --blue: #e2edf7;
+      --peach: #f8eadc;
+      --butter: #f5efd8;
+      --line: rgba(68, 61, 83, .09);
+      --shadow: 0 14px 35px rgba(65, 53, 78, .07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 4%, rgba(233,227,246,.7), transparent 28rem),
+        radial-gradient(circle at 94% 18%, rgba(247,227,231,.65), transparent 26rem),
+        #faf8f6;
+      font-family: ui-rounded, "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      min-height: 100vh;
+    }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; padding: 54px 0 36px; }
+    .topline { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:46px; }
+    .brand { display:flex; align-items:center; gap:11px; font-size:14px; font-weight:750; letter-spacing:.04em; color:#686477; }
+    .brand-mark { width:36px; height:36px; display:grid; place-items:center; border-radius:13px; background:#e9e3f6; font-size:18px; }
+    .tag { border:1px solid var(--line); background:rgba(255,255,255,.62); color:var(--muted); padding:8px 13px; border-radius:999px; font-size:12px; }
+    .hero { max-width:720px; margin-bottom:34px; }
+    .eyebrow { color:#8a789e; text-transform:uppercase; letter-spacing:.16em; font-size:11px; font-weight:800; margin:0 0 13px; }
+    h1 { font-family: Georgia, "Times New Roman", serif; font-weight:500; font-size:clamp(38px, 6vw, 62px); line-height:1.04; letter-spacing:-.04em; margin:0; }
+    h1 span { color:#9a88b4; font-style:italic; }
+    .intro { color:var(--muted); font-size:16px; line-height:1.7; max-width:570px; margin:18px 0 0; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:16px; margin:42px 0 17px; }
+    h2 { font-size:17px; margin:0; font-weight:750; letter-spacing:-.02em; }
+    .hint { color:#9692a0; font-size:12px; }
+    .grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+    .card {
+      position:relative; overflow:hidden; min-height:190px; padding:23px 22px 20px;
+      border:1px solid rgba(75,65,88,.07); border-radius:22px; background:var(--paper);
+      box-shadow:var(--shadow); text-decoration:none; color:inherit; display:flex; flex-direction:column;
+      transition:transform .2s ease, box-shadow .2s ease;
+    }
+    .card:hover { transform:translateY(-4px); box-shadow:0 18px 38px rgba(65,53,78,.12); }
+    .card:focus-visible { outline:3px solid #a997c4; outline-offset:3px; }
+    .wash { position:absolute; width:130px; height:130px; border-radius:50%; right:-40px; top:-45px; opacity:.9; }
+    .icon { width:43px; height:43px; border-radius:15px; display:grid; place-items:center; font-size:21px; margin-bottom:18px; position:relative; }
+    .name { font-size:17px; font-weight:750; letter-spacing:-.02em; position:relative; }
+    .sub { font-size:12px; color:var(--muted); margin-top:6px; position:relative; }
+    .go { margin-top:auto; padding-top:19px; color:#817395; font-size:12px; font-weight:750; display:flex; align-items:center; gap:7px; position:relative; }
+    .go span { transition:transform .2s ease; }
+    .card:hover .go span { transform:translateX(4px); }
+    .lilac .wash,.lilac .icon { background:var(--lavender); }
+    .rose .wash,.rose .icon { background:var(--pink); }
+    .mint .wash,.mint .icon { background:var(--mint); }
+    .blue .wash,.blue .icon { background:var(--blue); }
+    .peach .wash,.peach .icon { background:var(--peach); }
+    .butter .wash,.butter .icon { background:var(--butter); }
+    .footer { margin-top:34px; padding-top:20px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:12px; color:#9692a0; font-size:11px; }
+    @media (max-width:760px) {
+      .wrap { width:min(100% - 28px, 600px); padding-top:30px; }
+      .topline { margin-bottom:38px; }
+      .grid { grid-template-columns:repeat(2, 1fr); gap:12px; }
+      .card { min-height:180px; padding:19px 17px; border-radius:19px; }
+      .section-head { margin-top:34px; }
+    }
+    @media (max-width:460px) {
+      .grid { grid-template-columns:1fr; }
+      .card { min-height:155px; }
+      .topline { align-items:flex-start; }
+      .tag { font-size:10px; }
+      .footer { flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topline">
+      <div class="brand"><div class="brand-mark">✿</div><span>MI CAMPUS · DAW</span></div>
+      <div class="tag">Mi espacio de estudio</div>
+    </div>
+
+    <header class="hero">
+      <p class="eyebrow">Un paso más cerca de tu objetivo</p>
+      <h1>Tu rincón para<br><span>practicar y avanzar.</span></h1>
+      <p class="intro">Elige una asignatura, ponte a prueba y repasa lo que necesites. Todo tu material de estudio, organizado en un mismo lugar.</p>
+    </header>
+
+    <div class="section-head">
+      <h2>Mis asignaturas</h2>
+      <div class="hint">Elige por dónde empezamos hoy</div>
+    </div>
+
+    <section class="grid" aria-label="Simuladores por asignatura">
+      <a class="card lilac" href="./programacion-B/">
+        <div class="wash"></div><div class="icon">⌘</div>
+        <div class="name">Programación B</div><div class="sub">Lógica, código y práctica</div>
+        <div class="go">Entrar al simulador <span>→</span></div>
+      </a>
+      <a class="card rose" href="./bbdd-B/">
+        <div class="wash"></div><div class="icon">▤</div>
+        <div class="name">Base de Datos B</div><div class="sub">Consultas, diseño y gestión</div>
+        <div class="go">Entrar al simulador <span>→</span></div>
+      </a>
+      <a class="card mint" href="./entornos-de-desarrollo/">
+        <div class="wash"></div><div class="icon">⌘</div>
+        <div class="name">Entornos de Desarrollo</div><div class="sub">Herramientas y metodologías</div>
+        <div class="go">Entrar al simulador <span>→</span></div>
+      </a>
+      <a class="card blue" href="./lenguaje-de-marcas/">
+        <div class="wash"></div><div class="icon">‹ ›</div>
+        <div class="name">Lenguaje de Marcas</div><div class="sub">HTML, XML y tecnologías web</div>
+        <div class="go">Entrar al simulador <span>→</span></div>
+      </a>
+      <a class="card peach" href="./ipe-ii/">
+        <div class="wash"></div><div class="icon">✧</div>
+        <div class="name">IPE II</div><div class="sub">Itinerario para la empleabilidad</div>
+        <div class="go">Entrar al simulador <span>→</span></div>
+      </a>
+      <a class="card butter" href="./sostenibilidad/">
+        <div class="wash"></div><div class="icon">❋</div>
+        <div class="name">Sostenibilidad</div><div class="sub">ODS y desarrollo sostenible</div>
+        <div class="go">Entrar al simulador <span>→</span></div>
+      </a>
+    </section>
+
+    <footer class="footer">
+      <span>Hecho para estudiar a tu ritmo.</span>
+      <span>DAW · Segundo semestre</span>
+    </footer>
+  </main>
+</body>
+</html>
