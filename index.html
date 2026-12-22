@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#D98A55">
+<title>IPE II · Simulador de estudio</title>
+<style>
+:root {
+  --accent: #D98A55;
+  --accent-dark: #955026;
+  --accent-soft: #FBECDF;
+  --accent-softer: #FFF9F4;
+  --accent-2: #F4C5A3;
+  --paper: #FBF9F5;
+  --surface: #FFFFFF;
+  --ink: #2D2A32;
+  --muted: #706B78;
+  --line: rgba(45, 42, 50, 0.10);
+  --success: #2F8F6B;
+  --success-soft: #EAF8F1;
+  --success-line: #9BD4BD;
+  --danger: #C25563;
+  --danger-soft: #FDEEF0;
+  --danger-line: #E7A4AD;
+  --skip: #8B8594;
+  --skip-soft: #F3F1F5;
+  --warn: #A96E2F;
+  --warn-soft: #FCF3E5;
+  --radius: 22px;
+  --shadow: 0 12px 34px rgba(45, 42, 50, 0.07);
+  --shadow-soft: 0 4px 16px rgba(45, 42, 50, 0.05);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(1100px 560px at 88% -8%, var(--accent-soft), transparent 62%),
+    radial-gradient(820px 480px at -8% 8%, var(--accent-softer), transparent 58%),
+    var(--paper);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; }
+button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 2px;
+}
+.wrap { width: min(1080px, 100%); margin: 0 auto; }
+.site-header {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(135deg, rgba(255,255,255,0.78), var(--accent-soft) 70%, var(--accent-softer));
+}
+.site-header::before {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  right: 6%;
+  top: -210px;
+  background: var(--accent-2);
+  opacity: 0.42;
+  pointer-events: none;
+}
+.site-header::after {
+  content: "";
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  left: -70px;
+  bottom: -120px;
+  background: var(--accent-2);
+  opacity: 0.26;
+  pointer-events: none;
+}
+.header-inner {
+  position: relative;
+  z-index: 1;
+  padding: 28px 22px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.brand-icon {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 900;
+  font-size: 1.02rem;
+  letter-spacing: 0.04em;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  box-shadow: 0 10px 22px rgba(45, 42, 50, 0.14);
+}
+.eyebrow {
+  display: block;
+  margin: 0 0 4px;
+  color: var(--accent-dark);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+h1, h2, h3, p { margin-top: 0; }
+h1 {
+  margin-bottom: 4px;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+.subtitle { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.hdr-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.mini-stat {
+  min-width: 108px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.75);
+  background: rgba(255,255,255,0.68);
+  box-shadow: 0 4px 14px rgba(45, 42, 50, 0.04);
+  backdrop-filter: blur(6px);
+}
+.mini-stat strong { display: block; color: var(--accent-dark); font-size: 1.32rem; font-weight: 900; line-height: 1.1; }
+.mini-stat span { display: block; margin-top: 2px; color: var(--muted); font-size: 0.64rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+.main { padding: 22px 18px 46px; }
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 22px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,0.82);
+  box-shadow: var(--shadow-soft);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 750;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  transition: background 0.16s, color 0.16s, box-shadow 0.16s;
+}
+.tab-btn:hover { color: var(--accent-dark); background: var(--accent-softer); }
+.tab-btn.active {
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(45,42,50,0.04);
+}
+.tab-badge {
+  min-width: 22px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-dark);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.tab-badge.zero { background: var(--skip-soft); color: var(--muted); }
+.panel { display: none; }
+.panel.active { display: block; animation: panelIn 0.22s ease; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 26px;
+}
+.card-soft {
+  background: rgba(255,255,255,0.74);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-soft);
+  padding: 18px;
+}
+.muted { color: var(--muted); }
+.text-small { font-size: 0.82rem; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.pill-review { background: var(--warn-soft); color: var(--warn); }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 19px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  font-size: 0.9rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn.primary {
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  box-shadow: 0 8px 20px rgba(45, 42, 50, 0.13);
+}
+.btn.primary:hover:not(:disabled) { filter: brightness(1.04); transform: translateY(-1px); }
+.btn.secondary { color: var(--accent-dark); background: var(--accent-soft); }
+.btn.secondary:hover:not(:disabled) { background: var(--accent-softer); border-color: var(--accent-2); }
+.btn.subtle { color: var(--ink); background: #fff; border-color: var(--line); }
+.btn.subtle:hover:not(:disabled) { background: var(--accent-softer); border-color: var(--accent-2); }
+.btn.ghost { color: var(--muted); background: transparent; }
+.btn.ghost:hover:not(:disabled) { color: var(--accent-dark); background: var(--accent-softer); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; transform: none; }
+.btn-lg { min-height: 50px; padding: 13px 24px; font-size: 0.96rem; border-radius: 15px; }
+/* Inicio / hero */
+.hero-card { display: grid; grid-template-columns: 1.55fr 0.85fr; gap: 28px; align-items: stretch; }
+.hero-copy h2 { font-size: clamp(1.4rem, 2.6vw, 1.95rem); line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 12px; }
+.lead { color: var(--muted); font-size: 0.98rem; line-height: 1.7; margin-bottom: 22px; max-width: 58ch; }
+.hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.check-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--accent-softer);
+  cursor: pointer;
+  min-height: 50px;
+}
+.check-card input { width: 18px; height: 18px; accent-color: var(--accent-dark); }
+.check-card strong { display: block; font-size: 0.84rem; }
+.check-card small { display: block; color: var(--muted); font-size: 0.72rem; }
+.hero-side { display: grid; gap: 10px; align-content: center; }
+.info-tile {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--accent-softer);
+  border: 1px solid var(--line);
+}
+.info-tile:nth-child(2) { background: #fff; }
+.info-tile:nth-child(3) { background: var(--warn-soft); }
+.info-num { font-size: 1.55rem; font-weight: 900; color: var(--accent-dark); line-height: 1; }
+.info-tile:nth-child(3) .info-num { color: var(--warn); }
+.info-tile span:last-child { color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+.last-attempt {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.last-attempt p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+.feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+.feature-card { padding: 18px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,0.68); box-shadow: var(--shadow-soft); }
+.feature-card h3 { font-size: 0.94rem; margin: 0 0 5px; }
+.feature-card p { margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.55; }
+.feature-dot { display: inline-flex; width: 30px; height: 30px; border-radius: 10px; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent-dark); font-weight: 900; font-size: 0.8rem; margin-bottom: 10px; }
+
+/* Examen */
+.exam-shell { padding: 24px; }
+.exam-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.exam-head > div { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.progress { height: 8px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; margin: 0 0 20px; }
+.progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.25s ease; }
+.question-card { padding: 4px 0 8px; }
+.q-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.q-id { color: var(--accent-dark); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.q-answered { font-size: 0.7rem; font-weight: 750; color: var(--muted); background: var(--skip-soft); padding: 4px 9px; border-radius: 999px; }
+.q-answered.yes { color: var(--success); background: var(--success-soft); }
+.question-title { font-size: clamp(1.12rem, 2vw, 1.34rem); line-height: 1.55; font-weight: 750; letter-spacing: -0.01em; margin: 0 0 20px; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 13px 15px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.option:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-softer); transform: translateY(-1px); }
+.option .letter {
+  width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent-dark);
+  font-size: 0.78rem; font-weight: 800;
+}
+.option.selected { border-color: var(--accent-dark); background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-softer); }
+.option.selected .letter { background: var(--accent-dark); color: #fff; }
+.option.correct { border-color: var(--success-line); background: var(--success-soft); color: #1F5F49; }
+.option.correct .letter { background: var(--success); color: #fff; }
+.option.wrong { border-color: var(--danger-line); background: var(--danger-soft); color: #8B2F3B; }
+.option.wrong .letter { background: var(--danger); color: #fff; }
+.option.dimmed { opacity: 0.56; }
+.option:disabled { cursor: default; }
+.option-text { flex: 1; min-width: 0; }
+.opt-tag { flex-shrink: 0; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,0.65); }
+.option.correct .opt-tag { color: var(--success); }
+.option.wrong .opt-tag { color: var(--danger); }
+.nav-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+.nav-status { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+.dots-wrap { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+.dots-wrap summary { cursor: pointer; color: var(--muted); font-size: 0.78rem; font-weight: 700; user-select: none; }
+.dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; max-height: 190px; overflow-y: auto; padding: 2px; }
+.dot {
+  width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line);
+  background: #fff; color: var(--muted); font-size: 0.74rem; font-weight: 750; cursor: pointer;
+}
+.dot:hover { border-color: var(--accent); color: var(--accent-dark); }
+.dot.answered { background: var(--accent-soft); border-color: var(--accent-2); color: var(--accent-dark); }
+.dot.current { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+
+/* Resultados y revisión */
+.result-stack { display: flex; flex-direction: column; gap: 18px; }
+.result-summary { padding: 26px; }
+.result-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; flex-wrap: wrap; margin-bottom: 20px; }
+.result-title { font-size: clamp(1.35rem, 2.5vw, 1.85rem); line-height: 1.2; margin: 0 0 5px; letter-spacing: -0.02em; }
+.score-ring {
+  --pct: 0%;
+  width: 116px; height: 116px; flex-shrink: 0; border-radius: 50%;
+  background: conic-gradient(var(--accent-dark) var(--pct), var(--accent-soft) 0);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 18px rgba(45,42,50,0.08);
+}
+.score-ring > div { width: 88px; height: 88px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px var(--line); text-align: center; }
+.score-ring strong { font-size: 1.45rem; line-height: 1; font-weight: 900; color: var(--ink); }
+.score-ring span { margin-top: 4px; color: var(--muted); font-size: 0.64rem; font-weight: 700; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.stat-card { padding: 14px 16px; border-radius: 16px; background: var(--skip-soft); display: flex; flex-direction: column; gap: 2px; }
+.stat-card strong { font-size: 1.45rem; font-weight: 900; line-height: 1.1; color: var(--ink); }
+.stat-card span { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+.stat-card.ok { background: var(--success-soft); } .stat-card.ok strong { color: var(--success); }
+.stat-card.ko { background: var(--danger-soft); } .stat-card.ko strong { color: var(--danger); }
+.stat-card.soft { background: var(--accent-soft); } .stat-card.soft strong { color: var(--accent-dark); }
+.stat-card.warn { background: var(--warn-soft); } .stat-card.warn strong { color: var(--warn); }
+.stat-card.neutral { background: #fff; border: 1px solid var(--line); }
+.banner { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 16px; margin-bottom: 18px; }
+.banner.success { background: var(--success-soft); border: 1px solid var(--success-line); }
+.banner.soft { background: var(--accent-softer); border: 1px solid var(--line); }
+.banner-icon { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--success); color: #fff; font-weight: 900; font-size: 0.85rem; }
+.banner.soft .banner-icon { background: var(--accent-dark); }
+.banner strong { display: block; font-size: 0.9rem; margin-bottom: 2px; }
+.banner p { margin: 0; color: var(--muted); font-size: 0.8rem; }
+.banner.success strong { color: #1F5F49; }
+.result-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.review-section { padding: 24px; }
+.review-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.review-toolbar h3 { margin: 0; font-size: 1.2rem; letter-spacing: -0.01em; }
+.filter-group { display: flex; gap: 7px; flex-wrap: wrap; }
+.filter-chip {
+  border: 1px solid var(--line); background: #fff; color: var(--muted);
+  border-radius: 999px; padding: 7px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px;
+}
+.filter-chip span { font-size: 0.68rem; opacity: 0.75; }
+.filter-chip:hover { border-color: var(--accent-2); color: var(--accent-dark); }
+.filter-chip.active { background: var(--accent-soft); border-color: var(--accent-2); color: var(--accent-dark); }
+.review-list { display: flex; flex-direction: column; gap: 14px; }
+.review-item { padding: 20px; }
+.review-item.is-correct { border-left: 4px solid var(--success); }
+.review-item.is-wrong { border-left: 4px solid var(--danger); }
+.review-item.is-skipped { border-left: 4px solid var(--skip); }
+.review-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.status-pill { font-size: 0.68rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
+.status-pill.ok { background: var(--success-soft); color: var(--success); }
+.status-pill.ko { background: var(--danger-soft); color: var(--danger); }
+.status-pill.skip { background: var(--skip-soft); color: var(--skip); }
+.review-question { font-size: 1rem; line-height: 1.55; margin: 0 0 14px; font-weight: 700; }
+.review-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.review-opt { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: 0.9rem; line-height: 1.4; }
+.review-opt .letter { width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--skip-soft); color: var(--muted); font-size: 0.72rem; font-weight: 800; }
+.review-opt.correct-answer { background: var(--success-soft); border-color: var(--success-line); color: #1F5F49; }
+.review-opt.correct-answer .letter { background: var(--success); color: #fff; }
+.review-opt.selected-wrong { background: var(--danger-soft); border-color: var(--danger-line); color: #8B2F3B; }
+.review-opt.selected-wrong .letter { background: var(--danger); color: #fff; }
+.review-opt.selected-correct { box-shadow: inset 0 0 0 1px var(--success); }
+.tags { margin-left: auto; display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+.tag { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; white-space: nowrap; }
+.tag-ok { background: rgba(255,255,255,0.72); color: var(--success); }
+.tag-ko { background: rgba(255,255,255,0.72); color: var(--danger); }
+.explanation { border-left: 3px solid var(--accent-2); padding: 9px 12px; background: var(--accent-softer); border-radius: 0 10px 10px 0; }
+.exp-label { display: block; margin-bottom: 3px; color: var(--accent-dark); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+.explanation p { margin: 0; font-size: 0.84rem; color: var(--muted); line-height: 1.6; }
+.feedback { margin-top: 16px; padding: 14px 16px; border-radius: 14px; }
+.feedback.ok { background: var(--success-soft); border: 1px solid var(--success-line); }
+.feedback.ko { background: var(--danger-soft); border: 1px solid var(--danger-line); }
+.feedback-title { font-weight: 800; font-size: 0.9rem; margin-bottom: 6px; }
+.feedback.ok .feedback-title { color: #1F5F49; }
+.feedback.ko .feedback-title { color: #8B2F3B; }
+.feedback-correct { margin: 0 0 10px; font-size: 0.86rem; color: var(--ink); }
+.feedback .explanation { background: rgba(255,255,255,0.55); border-left-color: var(--accent); }
+/* Repaso de fallos */
+.review-intro { padding: 26px; }
+.review-intro-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; flex-wrap: wrap; margin-bottom: 20px; }
+.review-intro h2 { margin: 0 0 8px; font-size: clamp(1.35rem, 2.5vw, 1.85rem); line-height: 1.2; letter-spacing: -0.02em; }
+.review-intro p { margin: 0; color: var(--muted); font-size: 0.93rem; line-height: 1.65; max-width: 62ch; }
+.pending-box { border-top: 1px solid var(--line); padding-top: 16px; }
+.pending-box h3 { font-size: 0.9rem; margin: 0 0 10px; }
+.pending-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; max-height: 230px; overflow-y: auto; padding-right: 4px; }
+.pending-list li { display: flex; gap: 10px; align-items: baseline; padding: 9px 11px; border-radius: 11px; background: var(--accent-softer); font-size: 0.83rem; line-height: 1.45; }
+.pending-list .q-id { flex-shrink: 0; }
+.success-card { padding: 28px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; background: linear-gradient(135deg, #fff, var(--success-soft)); border-color: var(--success-line); }
+.success-icon { width: 62px; height: 62px; flex-shrink: 0; border-radius: 50%; background: var(--success); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 900; box-shadow: 0 8px 18px rgba(47,143,107,0.25); }
+.success-card h2 { margin: 0 0 5px; font-size: clamp(1.35rem, 2.5vw, 1.8rem); letter-spacing: -0.02em; line-height: 1.2; }
+.success-card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+.empty-soft { text-align: center; padding: 24px 16px; border-radius: 16px; background: var(--skip-soft); color: var(--muted); font-size: 0.88rem; }
+
+/* Modo estudio */
+.study-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; padding: 14px 16px; background: rgba(255,255,255,0.78); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-soft); }
+.search {
+  flex: 1; min-width: 230px; min-height: 44px; padding: 10px 14px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: 0.9rem;
+}
+.search::placeholder { color: #9a95a3; }
+.search:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-softer); }
+.study-count { color: var(--muted); font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+#study-list { display: flex; flex-direction: column; gap: 14px; }
+.study-card { padding: 20px; }
+.study-question { font-size: 0.98rem; line-height: 1.55; margin: 4px 0 12px; font-weight: 700; }
+.study-options { list-style: none; padding: 0; margin: 0 0 13px; display: flex; flex-direction: column; gap: 6px; }
+.study-opt { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 0.85rem; line-height: 1.4; }
+.study-opt .letter.sm { width: 24px; height: 24px; font-size: 0.68rem; }
+.study-opt.correct { background: var(--success-soft); border-color: var(--success-line); color: #1F5F49; }
+.study-opt.correct .letter.sm { background: var(--success); color: #fff; }
+.study-opt .tag { margin-left: auto; }
+
+/* Historial */
+.history-stack { display: flex; flex-direction: column; gap: 18px; }
+.progress-card { padding: 26px; }
+.progress-card h2 { margin: 0 0 16px; font-size: clamp(1.35rem, 2.5vw, 1.8rem); letter-spacing: -0.02em; }
+.chart-wrap { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.chart-title { display: block; margin-bottom: 8px; color: var(--muted); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.bars { display: flex; align-items: flex-end; gap: 8px; height: 132px; padding: 6px 2px 0; overflow-x: auto; }
+.bar-col { flex: 1 0 22px; max-width: 60px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; }
+.bar { width: 100%; min-height: 8px; border-radius: 9px 9px 4px 4px; background: linear-gradient(180deg, var(--accent), var(--accent-2)); }
+.bar-value { color: var(--muted); font-size: 0.64rem; font-weight: 700; }
+.history-card { padding: 24px; }
+.history-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.history-head h3 { margin: 0; font-size: 1.2rem; }
+.history-list { display: flex; flex-direction: column; gap: 10px; }
+.history-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; flex-wrap: wrap; }
+.history-type { flex-shrink: 0; padding: 5px 9px; border-radius: 9px; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+.history-type.exam { background: var(--accent-soft); color: var(--accent-dark); }
+.history-type.review { background: var(--warn-soft); color: var(--warn); }
+.history-main { flex: 1; min-width: 210px; }
+.history-title-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.history-title-line strong { font-size: 0.9rem; }
+.history-date { color: var(--muted); font-size: 0.74rem; }
+.history-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+.meta-chip { padding: 3px 8px; border-radius: 999px; background: var(--skip-soft); color: var(--muted); font-size: 0.7rem; font-weight: 600; }
+.meta-chip strong { color: var(--ink); }
+
+/* Modal */
+.modal-root { display: none; position: fixed; inset: 0; z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+.modal-root.open { display: flex; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(35, 30, 45, 0.38); backdrop-filter: blur(4px); }
+.modal-card { position: relative; width: min(440px, 100%); background: #fff; border-radius: 22px; padding: 26px; box-shadow: 0 22px 60px rgba(35,30,45,0.22); border: 1px solid var(--line); animation: panelIn 0.18s ease; }
+.modal-card h2 { margin: 0 0 8px; font-size: 1.25rem; letter-spacing: -0.01em; }
+.modal-card p { margin: 0 0 20px; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
+footer { padding: 0 18px 32px; text-align: center; color: var(--muted); font-size: 0.76rem; }
+footer span { display: inline-block; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,0.62); border: 1px solid var(--line); }
+
+@media (max-width: 820px) {
+  .hero-card { grid-template-columns: 1fr; gap: 18px; }
+  .hero-side { grid-template-columns: repeat(3, 1fr); }
+  .info-tile { flex-direction: column; gap: 2px; align-items: flex-start; }
+  .feature-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 620px) {
+  .header-inner { padding: 22px 16px 20px; align-items: flex-start; }
+  .brand { align-items: flex-start; gap: 12px; }
+  .brand-icon { width: 48px; height: 48px; border-radius: 15px; font-size: 0.9rem; }
+  .hdr-stats { width: 100%; }
+  .mini-stat { flex: 1; min-width: 0; }
+  .main { padding: 16px 12px 38px; }
+  .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 16px; margin-bottom: 16px; overflow: visible; }
+  .tab-btn { width: 100%; padding: 9px 8px; font-size: 0.8rem; gap: 6px; }
+  .card, .exam-shell, .result-summary, .review-section, .review-intro, .progress-card, .history-card { padding: 18px; border-radius: 19px; }
+  .card-soft, .review-item, .study-card { padding: 15px; }
+  .hero-side { grid-template-columns: 1fr; }
+  .info-tile { flex-direction: row; align-items: baseline; }
+  .hero-actions { align-items: stretch; }
+  .hero-actions .btn, .hero-actions .check-card { width: 100%; }
+  .option { padding: 12px; font-size: 0.92rem; gap: 10px; }
+  .opt-tag { display: none; }
+  .nav-row { align-items: stretch; }
+  .nav-row .btn { flex: 1; }
+  .nav-status { width: 100%; text-align: center; order: -1; }
+  .result-head { align-items: center; }
+  .score-ring { width: 100px; height: 100px; }
+  .score-ring > div { width: 76px; height: 76px; }
+  .score-ring strong { font-size: 1.25rem; }
+  .result-actions .btn { flex: 1; }
+  .review-opt { flex-wrap: wrap; }
+  .review-opt .tags { width: 100%; margin-left: 37px; justify-content: flex-start; }
+  .history-row { align-items: flex-start; }
+  .history-row .btn { width: 100%; }
+  .search { flex: 0 0 auto; min-width: 0; width: 100%; }
+  .study-toolbar { align-items: stretch; flex-direction: column; }
+  .study-count { text-align: right; }
+  .modal-card { padding: 20px; }
+  .modal-actions .btn { flex: 1; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">II</div>
+      <div>
+        <span class="eyebrow">Simulador de estudio · Ilerna</span>
+        <h1>IPE II</h1>
+        <p class="subtitle">75 preguntas · examen, repaso de fallos y modo estudio</p>
+      </div>
+    </div>
+    <div class="hdr-stats" aria-label="Resumen de progreso">
+      <div class="mini-stat"><strong id="hdr-pending">0</strong><span>Fallos pendientes</span></div>
+      <div class="mini-stat"><strong id="hdr-exams">0</strong><span>Exámenes</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap main">
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="exam">Examen</button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="review">Repasar fallos <span class="tab-badge zero" id="pending-badge">0</span></button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="study">Modo estudio</button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="history">Historial</button>
+  </nav>
+
+  <section id="tab-exam" class="panel active" role="tabpanel">
+    <div id="exam-view"></div>
+  </section>
+
+  <section id="tab-review" class="panel" role="tabpanel">
+    <div id="review-view"></div>
+  </section>
+
+  <section id="tab-study" class="panel" role="tabpanel">
+    <div class="study-toolbar">
+      <input class="search" id="study-search" type="search" placeholder="Buscar por enunciado u opción…" aria-label="Buscar preguntas">
+      <span class="study-count" id="study-count">Mostrando 75 de 75</span>
+    </div>
+    <div id="study-list"></div>
+  </section>
+
+  <section id="tab-history" class="panel" role="tabpanel">
+    <div id="history-view"></div>
+  </section>
+</main>
+
+<footer>
+  <span>IPE II · 75 preguntas · Simulador de estudio</span>
+</footer>
+
+<div class="modal-root" id="modal-root" aria-live="polite"></div>
+
+<script>
+const SUBJECT = {"name": "IPE II", "slug": "ipe_ii", "storageKey": "ilerna_simulador_ipe_ii_v2", "explanationLabel": "Explicación del simulador", "badge": "II"};
+const QUESTIONS = [{"id": 1, "sourceId": "q1", "pregunta": "¿Qué documento resume formación y experiencia para una candidatura?", "opciones": [{"letra": "A", "texto": "Albarán"}, {"letra": "B", "texto": "Factura"}, {"letra": "C", "texto": "Contrato de compraventa"}, {"letra": "D", "texto": "Currículum vitae"}], "respuesta_correcta": {"letra": "D", "texto": "Currículum vitae"}, "explicacion": "La respuesta correcta es: Currículum vitae.", "ra": "RA1"}, {"id": 2, "sourceId": "q2", "pregunta": "¿Qué debe adaptarse a los requisitos concretos de una oferta?", "opciones": [{"letra": "A", "texto": "El convenio de otra empresa"}, {"letra": "B", "texto": "El calendario fiscal"}, {"letra": "C", "texto": "El currículum y la carta de presentación"}, {"letra": "D", "texto": "El número de cuenta bancaria"}], "respuesta_correcta": {"letra": "C", "texto": "El currículum y la carta de presentación"}, "explicacion": "La respuesta correcta es: El currículum y la carta de presentación.", "ra": "RA1"}, {"id": 3, "sourceId": "q3", "pregunta": "¿Cuál es la finalidad principal de una carta de presentación?", "opciones": [{"letra": "A", "texto": "Sustituir todos los títulos oficiales"}, {"letra": "B", "texto": "Repetir literalmente el currículum"}, {"letra": "C", "texto": "Exigir la contratación inmediata"}, {"letra": "D", "texto": "Relacionar el perfil propio con el puesto solicitado"}], "respuesta_correcta": {"letra": "D", "texto": "Relacionar el perfil propio con el puesto solicitado"}, "explicacion": "La respuesta correcta es: Relacionar el perfil propio con el puesto solicitado.", "ra": "RA1"}, {"id": 4, "sourceId": "q4", "pregunta": "¿Qué permite conocer una entrevista de selección?", "opciones": [{"letra": "A", "texto": "El resultado de la declaración de la renta"}, {"letra": "B", "texto": "El inventario de la empresa"}, {"letra": "C", "texto": "La adecuación y competencias de la candidatura"}, {"letra": "D", "texto": "El precio de las acciones"}], "respuesta_correcta": {"letra": "C", "texto": "La adecuación y competencias de la candidatura"}, "explicacion": "La respuesta correcta es: La adecuación y competencias de la candidatura.", "ra": "RA1"}, {"id": 5, "sourceId": "q5", "pregunta": "¿Qué conviene preparar antes de una entrevista laboral?", "opciones": [{"letra": "A", "texto": "Respuestas inventadas sobre experiencia"}, {"letra": "B", "texto": "Preguntas únicamente sobre vacaciones"}, {"letra": "C", "texto": "Una crítica a otros candidatos"}, {"letra": "D", "texto": "Información sobre la empresa y ejemplos de competencias"}], "respuesta_correcta": {"letra": "D", "texto": "Información sobre la empresa y ejemplos de competencias"}, "explicacion": "La respuesta correcta es: Información sobre la empresa y ejemplos de competencias.", "ra": "RA1"}, {"id": 6, "sourceId": "q6", "pregunta": "¿Qué caracteriza una entrevista por competencias?", "opciones": [{"letra": "A", "texto": "Se limita a comprobar el DNI"}, {"letra": "B", "texto": "Evita preguntas sobre experiencias"}, {"letra": "C", "texto": "Evalúa solo la apariencia física"}, {"letra": "D", "texto": "Pide ejemplos de conductas y experiencias concretas"}], "respuesta_correcta": {"letra": "D", "texto": "Pide ejemplos de conductas y experiencias concretas"}, "explicacion": "La respuesta correcta es: Pide ejemplos de conductas y experiencias concretas.", "ra": "RA1"}, {"id": 7, "sourceId": "q7", "pregunta": "¿Qué se busca en una dinámica de grupo de selección?", "opciones": [{"letra": "A", "texto": "Revisar las nóminas anteriores"}, {"letra": "B", "texto": "Calcular exclusivamente el salario"}, {"letra": "C", "texto": "Observar interacción, cooperación y comunicación"}, {"letra": "D", "texto": "Determinar la edad exacta"}], "respuesta_correcta": {"letra": "C", "texto": "Observar interacción, cooperación y comunicación"}, "explicacion": "La respuesta correcta es: Observar interacción, cooperación y comunicación.", "ra": "RA1"}, {"id": 8, "sourceId": "q8", "pregunta": "¿Qué ventaja ofrece utilizar portales de empleo especializados?", "opciones": [{"letra": "A", "texto": "Garantizar un contrato indefinido"}, {"letra": "B", "texto": "Eliminar la necesidad de preparar el CV"}, {"letra": "C", "texto": "Localizar ofertas ajustadas al sector profesional"}, {"letra": "D", "texto": "Evitar cualquier proceso de selección"}], "respuesta_correcta": {"letra": "C", "texto": "Localizar ofertas ajustadas al sector profesional"}, "explicacion": "La respuesta correcta es: Localizar ofertas ajustadas al sector profesional.", "ra": "RA1"}, {"id": 9, "sourceId": "q9", "pregunta": "¿En qué consiste una autocandidatura?", "opciones": [{"letra": "A", "texto": "Presentarse a una empresa sin responder a una oferta publicada"}, {"letra": "B", "texto": "Rechazar una entrevista concertada"}, {"letra": "C", "texto": "Solicitar una plaza mediante oposición"}, {"letra": "D", "texto": "Inscribirse obligatoriamente en un sindicato"}], "respuesta_correcta": {"letra": "A", "texto": "Presentarse a una empresa sin responder a una oferta publicada"}, "explicacion": "La respuesta correcta es: Presentarse a una empresa sin responder a una oferta publicada.", "ra": "RA1"}, {"id": 10, "sourceId": "q10", "pregunta": "¿Qué es el networking en la búsqueda de empleo?", "opciones": [{"letra": "A", "texto": "Buscar empleo solo en prensa impresa"}, {"letra": "B", "texto": "Evitar hablar con profesionales del sector"}, {"letra": "C", "texto": "Crear y mantener contactos profesionales"}, {"letra": "D", "texto": "Enviar el mismo mensaje masivo sin criterio"}], "respuesta_correcta": {"letra": "C", "texto": "Crear y mantener contactos profesionales"}, "explicacion": "La respuesta correcta es: Crear y mantener contactos profesionales.", "ra": "RA1"}, {"id": 11, "sourceId": "q11", "pregunta": "¿Qué suele caracterizar el acceso a empleo público?", "opciones": [{"letra": "A", "texto": "Ausencia de requisitos publicados"}, {"letra": "B", "texto": "Contratación exclusivamente por contactos"}, {"letra": "C", "texto": "Selección siempre mediante entrevista informal"}, {"letra": "D", "texto": "Procedimientos regulados con principios de igualdad, mérito y capacidad"}], "respuesta_correcta": {"letra": "D", "texto": "Procedimientos regulados con principios de igualdad, mérito y capacidad"}, "explicacion": "La respuesta correcta es: Procedimientos regulados con principios de igualdad, mérito y capacidad.", "ra": "RA1"}, {"id": 12, "sourceId": "q12", "pregunta": "¿Qué diferencia una oposición de un concurso de méritos?", "opciones": [{"letra": "A", "texto": "La oposición no tiene convocatoria"}, {"letra": "B", "texto": "El concurso prohíbe valorar experiencia"}, {"letra": "C", "texto": "Ambos consisten únicamente en una entrevista"}, {"letra": "D", "texto": "La oposición se centra en pruebas y el concurso valora méritos acreditados"}], "respuesta_correcta": {"letra": "D", "texto": "La oposición se centra en pruebas y el concurso valora méritos acreditados"}, "explicacion": "La respuesta correcta es: La oposición se centra en pruebas y el concurso valora méritos acreditados.", "ra": "RA1"}, {"id": 13, "sourceId": "q13", "pregunta": "¿Qué se entiende por aptitud profesional?", "opciones": [{"letra": "A", "texto": "Imagen corporativa de una empresa"}, {"letra": "B", "texto": "Estado de ánimo momentáneo"}, {"letra": "C", "texto": "Capacidad para desempeñar tareas y aprender habilidades"}, {"letra": "D", "texto": "Preferencia por un horario concreto"}], "respuesta_correcta": {"letra": "C", "texto": "Capacidad para desempeñar tareas y aprender habilidades"}, "explicacion": "La respuesta correcta es: Capacidad para desempeñar tareas y aprender habilidades.", "ra": "RA1"}, {"id": 14, "sourceId": "q14", "pregunta": "¿Qué es la marca personal?", "opciones": [{"letra": "A", "texto": "La denominación fiscal del empleador"}, {"letra": "B", "texto": "El diseño del uniforme de trabajo"}, {"letra": "C", "texto": "Un logotipo obligatorio registrado"}, {"letra": "D", "texto": "La percepción profesional que proyectamos a otras personas"}], "respuesta_correcta": {"letra": "D", "texto": "La percepción profesional que proyectamos a otras personas"}, "explicacion": "La respuesta correcta es: La percepción profesional que proyectamos a otras personas.", "ra": "RA1"}, {"id": 15, "sourceId": "q15", "pregunta": "¿Qué conducta favorece una huella digital profesional positiva?", "opciones": [{"letra": "A", "texto": "Publicar contenido relevante y cuidar la coherencia del perfil"}, {"letra": "B", "texto": "Difundir datos confidenciales de clientes"}, {"letra": "C", "texto": "Mantener perfiles profesionales desactualizados"}, {"letra": "D", "texto": "Compartir información falsa sobre compañeros"}], "respuesta_correcta": {"letra": "A", "texto": "Publicar contenido relevante y cuidar la coherencia del perfil"}, "explicacion": "La respuesta correcta es: Publicar contenido relevante y cuidar la coherencia del perfil.", "ra": "RA1"}, {"id": 16, "sourceId": "q16", "pregunta": "¿Qué competencia permite comprender emociones y perspectivas ajenas?", "opciones": [{"letra": "A", "texto": "Desatención"}, {"letra": "B", "texto": "Empatía"}, {"letra": "C", "texto": "Rigidez"}, {"letra": "D", "texto": "Impulsividad"}], "respuesta_correcta": {"letra": "B", "texto": "Empatía"}, "explicacion": "La respuesta correcta es: Empatía.", "ra": "RA2"}, {"id": 17, "sourceId": "q17", "pregunta": "¿Qué caracteriza el liderazgo eficaz?", "opciones": [{"letra": "A", "texto": "Imponer decisiones sin escuchar"}, {"letra": "B", "texto": "Confundir liderazgo con creatividad"}, {"letra": "C", "texto": "Evitar delegar cualquier tarea"}, {"letra": "D", "texto": "Orientar y motivar al equipo hacia objetivos compartidos"}], "respuesta_correcta": {"letra": "D", "texto": "Orientar y motivar al equipo hacia objetivos compartidos"}, "explicacion": "La respuesta correcta es: Orientar y motivar al equipo hacia objetivos compartidos.", "ra": "RA2"}, {"id": 18, "sourceId": "q18", "pregunta": "¿Qué aporta la creatividad al entorno profesional?", "opciones": [{"letra": "A", "texto": "Repetir siempre el mismo procedimiento"}, {"letra": "B", "texto": "Evitar cualquier cambio"}, {"letra": "C", "texto": "Generar alternativas originales y útiles"}, {"letra": "D", "texto": "Eliminar la necesidad de evaluar ideas"}], "respuesta_correcta": {"letra": "C", "texto": "Generar alternativas originales y útiles"}, "explicacion": "La respuesta correcta es: Generar alternativas originales y útiles.", "ra": "RA2"}, {"id": 19, "sourceId": "q19", "pregunta": "¿Qué distingue a un equipo de trabajo de personas que actúan aisladamente?", "opciones": [{"letra": "A", "texto": "Objetivos incompatibles"}, {"letra": "B", "texto": "Competencia constante entre integrantes"}, {"letra": "C", "texto": "Ausencia de comunicación"}, {"letra": "D", "texto": "Coordinación y responsabilidad respecto a una meta común"}], "respuesta_correcta": {"letra": "D", "texto": "Coordinación y responsabilidad respecto a una meta común"}, "explicacion": "La respuesta correcta es: Coordinación y responsabilidad respecto a una meta común.", "ra": "RA2"}, {"id": 20, "sourceId": "q20", "pregunta": "¿Qué ayuda a tomar decisiones colectivas fundamentadas?", "opciones": [{"letra": "A", "texto": "Comparar alternativas con criterios compartidos"}, {"letra": "B", "texto": "Aceptar siempre la primera propuesta"}, {"letra": "C", "texto": "Ignorar riesgos y consecuencias"}, {"letra": "D", "texto": "Excluir las opiniones diferentes"}], "respuesta_correcta": {"letra": "A", "texto": "Comparar alternativas con criterios compartidos"}, "explicacion": "La respuesta correcta es: Comparar alternativas con criterios compartidos.", "ra": "RA2"}, {"id": 21, "sourceId": "q21", "pregunta": "¿Qué conducta favorece una reunión de equipo eficaz?", "opciones": [{"letra": "A", "texto": "Establecer objetivos, turnos y acuerdos claros"}, {"letra": "B", "texto": "Evitar registrar decisiones"}, {"letra": "C", "texto": "Cambiar el asunto sin avisar"}, {"letra": "D", "texto": "Interrumpir continuamente"}], "respuesta_correcta": {"letra": "A", "texto": "Establecer objetivos, turnos y acuerdos claros"}, "explicacion": "La respuesta correcta es: Establecer objetivos, turnos y acuerdos claros.", "ra": "RA2"}, {"id": 22, "sourceId": "q22", "pregunta": "¿Qué es la escucha activa?", "opciones": [{"letra": "A", "texto": "Atender, comprender y verificar lo expresado por otra persona"}, {"letra": "B", "texto": "Aceptar sin entender cualquier mensaje"}, {"letra": "C", "texto": "Interrumpir para acabar antes"}, {"letra": "D", "texto": "Preparar la réplica sin escuchar"}], "respuesta_correcta": {"letra": "A", "texto": "Atender, comprender y verificar lo expresado por otra persona"}, "explicacion": "La respuesta correcta es: Atender, comprender y verificar lo expresado por otra persona.", "ra": "RA2"}, {"id": 23, "sourceId": "q23", "pregunta": "¿Qué caracteriza la comunicación asertiva?", "opciones": [{"letra": "A", "texto": "Ceder siempre ante otras personas"}, {"letra": "B", "texto": "Evitar cualquier desacuerdo"}, {"letra": "C", "texto": "Imponer opiniones mediante amenazas"}, {"letra": "D", "texto": "Expresar necesidades con claridad y respeto"}], "respuesta_correcta": {"letra": "D", "texto": "Expresar necesidades con claridad y respeto"}, "explicacion": "La respuesta correcta es: Expresar necesidades con claridad y respeto.", "ra": "RA2"}, {"id": 24, "sourceId": "q24", "pregunta": "¿Qué papel tiene la comunicación no verbal?", "opciones": [{"letra": "A", "texto": "Ser irrelevante en reuniones"}, {"letra": "B", "texto": "Garantizar que nunca haya malentendidos"}, {"letra": "C", "texto": "Transmitir información mediante gestos, postura y mirada"}, {"letra": "D", "texto": "Sustituir siempre cualquier explicación"}], "respuesta_correcta": {"letra": "C", "texto": "Transmitir información mediante gestos, postura y mirada"}, "explicacion": "La respuesta correcta es: Transmitir información mediante gestos, postura y mirada.", "ra": "RA2"}, {"id": 25, "sourceId": "q25", "pregunta": "¿Qué criterio ayuda a priorizar tareas?", "opciones": [{"letra": "A", "texto": "El orden alfabético"}, {"letra": "B", "texto": "Su importancia y urgencia"}, {"letra": "C", "texto": "Solo su facilidad"}, {"letra": "D", "texto": "El gusto de otra persona"}], "respuesta_correcta": {"letra": "B", "texto": "Su importancia y urgencia"}, "explicacion": "La respuesta correcta es: Su importancia y urgencia.", "ra": "RA2"}, {"id": 26, "sourceId": "q26", "pregunta": "¿Para qué sirve planificar bloques de tiempo?", "opciones": [{"letra": "A", "texto": "Realizar todas las tareas a la vez"}, {"letra": "B", "texto": "Evitar establecer prioridades"}, {"letra": "C", "texto": "Reservar periodos concretos para actividades y descansos"}, {"letra": "D", "texto": "Eliminar cualquier imprevisto"}], "respuesta_correcta": {"letra": "C", "texto": "Reservar periodos concretos para actividades y descansos"}, "explicacion": "La respuesta correcta es: Reservar periodos concretos para actividades y descansos.", "ra": "RA2"}, {"id": 27, "sourceId": "q27", "pregunta": "¿Qué estrategia ayuda a regular una emoción intensa antes de responder?", "opciones": [{"letra": "A", "texto": "Culpar de inmediato a los demás"}, {"letra": "B", "texto": "Negar sistemáticamente lo sentido"}, {"letra": "C", "texto": "Responder de forma impulsiva"}, {"letra": "D", "texto": "Identificar la emoción y hacer una pausa consciente"}], "respuesta_correcta": {"letra": "D", "texto": "Identificar la emoción y hacer una pausa consciente"}, "explicacion": "La respuesta correcta es: Identificar la emoción y hacer una pausa consciente.", "ra": "RA2"}, {"id": 28, "sourceId": "q28", "pregunta": "¿Qué herramienta permite organizar actividades según fechas y responsables?", "opciones": [{"letra": "A", "texto": "Factura rectificativa"}, {"letra": "B", "texto": "Contrato de arrendamiento"}, {"letra": "C", "texto": "Cronograma"}, {"letra": "D", "texto": "Balance de situación"}], "respuesta_correcta": {"letra": "C", "texto": "Cronograma"}, "explicacion": "La respuesta correcta es: Cronograma.", "ra": "RA2"}, {"id": 29, "sourceId": "q29", "pregunta": "¿Qué caracteriza la mediación de conflictos?", "opciones": [{"letra": "A", "texto": "El conflicto se resuelve sin comunicación"}, {"letra": "B", "texto": "Una tercera persona dicta una sanción obligatoria"}, {"letra": "C", "texto": "Una tercera persona facilita el diálogo sin imponer una solución"}, {"letra": "D", "texto": "El mediador sustituye a las partes en la decisión"}], "respuesta_correcta": {"letra": "C", "texto": "Una tercera persona facilita el diálogo sin imponer una solución"}, "explicacion": "La respuesta correcta es: Una tercera persona facilita el diálogo sin imponer una solución.", "ra": "RA2"}, {"id": 30, "sourceId": "q30", "pregunta": "¿Qué diferencia la conciliación de la mediación según el material corregido?", "opciones": [{"letra": "A", "texto": "En la conciliación la tercera persona puede proponer soluciones no vinculantes"}, {"letra": "B", "texto": "En la conciliación no interviene ninguna tercera persona"}, {"letra": "C", "texto": "En la mediación se impone siempre un laudo"}, {"letra": "D", "texto": "Ambas obligan a aceptar la propuesta"}], "respuesta_correcta": {"letra": "A", "texto": "En la conciliación la tercera persona puede proponer soluciones no vinculantes"}, "explicacion": "La respuesta correcta es: En la conciliación la tercera persona puede proponer soluciones no vinculantes.", "ra": "RA2"}, {"id": 31, "sourceId": "q31", "pregunta": "¿Qué es innovar en una organización?", "opciones": [{"letra": "A", "texto": "Cambiar por cambiar sin utilidad"}, {"letra": "B", "texto": "Introducir mejoras o novedades que aporten valor"}, {"letra": "C", "texto": "Mantener procesos ineficientes"}, {"letra": "D", "texto": "Copiar sin adaptar cualquier práctica"}], "respuesta_correcta": {"letra": "B", "texto": "Introducir mejoras o novedades que aporten valor"}, "explicacion": "La respuesta correcta es: Introducir mejoras o novedades que aporten valor.", "ra": "RA3"}, {"id": 32, "sourceId": "q32", "pregunta": "¿Qué relación puede existir entre innovación y sostenibilidad?", "opciones": [{"letra": "A", "texto": "Desarrollar soluciones que reduzcan impactos y utilicen mejor los recursos"}, {"letra": "B", "texto": "Priorizar siempre el consumo innecesario"}, {"letra": "C", "texto": "Evitar medir el impacto ambiental"}, {"letra": "D", "texto": "Aumentar residuos deliberadamente"}], "respuesta_correcta": {"letra": "A", "texto": "Desarrollar soluciones que reduzcan impactos y utilicen mejor los recursos"}, "explicacion": "La respuesta correcta es: Desarrollar soluciones que reduzcan impactos y utilicen mejor los recursos.", "ra": "RA3"}, {"id": 33, "sourceId": "q33", "pregunta": "¿Qué es una innovación de proceso?", "opciones": [{"letra": "A", "texto": "Una mejora en la forma de producir o prestar un servicio"}, {"letra": "B", "texto": "Un cambio exclusivo de logotipo"}, {"letra": "C", "texto": "La contratación de un único cliente"}, {"letra": "D", "texto": "La eliminación de controles de calidad"}], "respuesta_correcta": {"letra": "A", "texto": "Una mejora en la forma de producir o prestar un servicio"}, "explicacion": "La respuesta correcta es: Una mejora en la forma de producir o prestar un servicio.", "ra": "RA3"}, {"id": 34, "sourceId": "q34", "pregunta": "¿Qué representa una innovación de producto?", "opciones": [{"letra": "A", "texto": "Una factura pendiente"}, {"letra": "B", "texto": "Un impuesto nuevo"}, {"letra": "C", "texto": "Un bien o servicio nuevo o significativamente mejorado"}, {"letra": "D", "texto": "Un cambio de turno sin efecto en el servicio"}], "respuesta_correcta": {"letra": "C", "texto": "Un bien o servicio nuevo o significativamente mejorado"}, "explicacion": "La respuesta correcta es: Un bien o servicio nuevo o significativamente mejorado.", "ra": "RA3"}, {"id": 35, "sourceId": "q35", "pregunta": "¿Cómo puede contribuir la innovación al empleo?", "opciones": [{"letra": "A", "texto": "Impedir toda formación"}, {"letra": "B", "texto": "Eliminar la necesidad de adaptación"}, {"letra": "C", "texto": "Crear actividades y perfiles profesionales nuevos"}, {"letra": "D", "texto": "Garantizar que ningún puesto cambie"}], "respuesta_correcta": {"letra": "C", "texto": "Crear actividades y perfiles profesionales nuevos"}, "explicacion": "La respuesta correcta es: Crear actividades y perfiles profesionales nuevos.", "ra": "RA3"}, {"id": 36, "sourceId": "q36", "pregunta": "¿Qué es el emprendimiento social?", "opciones": [{"letra": "A", "texto": "Crear empresas sin objetivos"}, {"letra": "B", "texto": "Evitar evaluar resultados sociales"}, {"letra": "C", "texto": "Buscar solo notoriedad personal"}, {"letra": "D", "texto": "Impulsar iniciativas viables orientadas a resolver necesidades sociales"}], "respuesta_correcta": {"letra": "D", "texto": "Impulsar iniciativas viables orientadas a resolver necesidades sociales"}, "explicacion": "La respuesta correcta es: Impulsar iniciativas viables orientadas a resolver necesidades sociales.", "ra": "RA3"}, {"id": 37, "sourceId": "q37", "pregunta": "¿Qué rasgo favorece la iniciativa emprendedora?", "opciones": [{"letra": "A", "texto": "Esperar instrucciones para cualquier mejora"}, {"letra": "B", "texto": "Detectar oportunidades y actuar de manera planificada"}, {"letra": "C", "texto": "Rechazar aprender de los errores"}, {"letra": "D", "texto": "Evitar asumir toda responsabilidad"}], "respuesta_correcta": {"letra": "B", "texto": "Detectar oportunidades y actuar de manera planificada"}, "explicacion": "La respuesta correcta es: Detectar oportunidades y actuar de manera planificada.", "ra": "RA3"}, {"id": 38, "sourceId": "q38", "pregunta": "¿Qué implica asumir riesgos de forma responsable al emprender?", "opciones": [{"letra": "A", "texto": "Evaluar consecuencias y preparar alternativas"}, {"letra": "B", "texto": "Invertir sin calcular recursos"}, {"letra": "C", "texto": "Ignorar la información disponible"}, {"letra": "D", "texto": "Confundir incertidumbre con certeza"}], "respuesta_correcta": {"letra": "A", "texto": "Evaluar consecuencias y preparar alternativas"}, "explicacion": "La respuesta correcta es: Evaluar consecuencias y preparar alternativas.", "ra": "RA3"}, {"id": 39, "sourceId": "q39", "pregunta": "¿Qué aporta la perseverancia a un proyecto innovador?", "opciones": [{"letra": "A", "texto": "Repetir errores sin reflexionar"}, {"letra": "B", "texto": "Mantener el esfuerzo y ajustar estrategias ante dificultades"}, {"letra": "C", "texto": "Negarse a modificar hipótesis"}, {"letra": "D", "texto": "Descartar cualquier crítica"}], "respuesta_correcta": {"letra": "B", "texto": "Mantener el esfuerzo y ajustar estrategias ante dificultades"}, "explicacion": "La respuesta correcta es: Mantener el esfuerzo y ajustar estrategias ante dificultades.", "ra": "RA3"}, {"id": 40, "sourceId": "q40", "pregunta": "¿Qué es el trabajo colaborativo en innovación?", "opciones": [{"letra": "A", "texto": "Asignar todas las tareas a una persona"}, {"letra": "B", "texto": "Separar información entre miembros"}, {"letra": "C", "texto": "Impedir que otros aporten ideas"}, {"letra": "D", "texto": "Integrar conocimientos diversos para construir soluciones compartidas"}], "respuesta_correcta": {"letra": "D", "texto": "Integrar conocimientos diversos para construir soluciones compartidas"}, "explicacion": "La respuesta correcta es: Integrar conocimientos diversos para construir soluciones compartidas.", "ra": "RA3"}, {"id": 41, "sourceId": "q41", "pregunta": "¿Qué favorece una sesión de generación de ideas?", "opciones": [{"letra": "A", "texto": "Repetir una única solución"}, {"letra": "B", "texto": "Descartar toda propuesta inicial"}, {"letra": "C", "texto": "Proponer alternativas antes de evaluarlas críticamente"}, {"letra": "D", "texto": "Permitir hablar solo a la dirección"}], "respuesta_correcta": {"letra": "C", "texto": "Proponer alternativas antes de evaluarlas críticamente"}, "explicacion": "La respuesta correcta es: Proponer alternativas antes de evaluarlas críticamente.", "ra": "RA3"}, {"id": 42, "sourceId": "q42", "pregunta": "¿Qué caracteriza la investigación aplicada?", "opciones": [{"letra": "A", "texto": "No registrar resultados"}, {"letra": "B", "texto": "Evitar contrastar hipótesis"}, {"letra": "C", "texto": "Buscar conocimientos orientados a resolver problemas prácticos"}, {"letra": "D", "texto": "Sustituir datos por opiniones"}], "respuesta_correcta": {"letra": "C", "texto": "Buscar conocimientos orientados a resolver problemas prácticos"}, "explicacion": "La respuesta correcta es: Buscar conocimientos orientados a resolver problemas prácticos.", "ra": "RA3"}, {"id": 43, "sourceId": "q43", "pregunta": "¿Qué objetivo tiene la mejora continua?", "opciones": [{"letra": "A", "texto": "Considerar que nunca hay errores"}, {"letra": "B", "texto": "Impedir la evaluación del proceso"}, {"letra": "C", "texto": "Cambiar procedimientos sin medir efectos"}, {"letra": "D", "texto": "Revisar resultados e introducir ajustes progresivos"}], "respuesta_correcta": {"letra": "D", "texto": "Revisar resultados e introducir ajustes progresivos"}, "explicacion": "La respuesta correcta es: Revisar resultados e introducir ajustes progresivos.", "ra": "RA3"}, {"id": 44, "sourceId": "q44", "pregunta": "¿Qué significa economía circular?", "opciones": [{"letra": "A", "texto": "Priorizar siempre productos de un solo uso"}, {"letra": "B", "texto": "Mantener materiales y productos en uso y reducir residuos"}, {"letra": "C", "texto": "Extraer recursos sin límites"}, {"letra": "D", "texto": "Desechar productos reparables"}], "respuesta_correcta": {"letra": "B", "texto": "Mantener materiales y productos en uso y reducir residuos"}, "explicacion": "La respuesta correcta es: Mantener materiales y productos en uso y reducir residuos.", "ra": "RA3"}, {"id": 45, "sourceId": "q45", "pregunta": "¿Qué son los Objetivos de Desarrollo Sostenible?", "opciones": [{"letra": "A", "texto": "Normas contables exclusivas de las pymes"}, {"letra": "B", "texto": "Metas globales de la Agenda 2030 para afrontar retos sociales y ambientales"}, {"letra": "C", "texto": "Un listado de marcas comerciales"}, {"letra": "D", "texto": "Permisos municipales de apertura"}], "respuesta_correcta": {"letra": "B", "texto": "Metas globales de la Agenda 2030 para afrontar retos sociales y ambientales"}, "explicacion": "La respuesta correcta es: Metas globales de la Agenda 2030 para afrontar retos sociales y ambientales.", "ra": "RA3"}, {"id": 46, "sourceId": "q46", "pregunta": "¿Cuál es el primer paso para identificar una oportunidad de negocio?", "opciones": [{"letra": "A", "texto": "Comprar maquinaria sin investigar"}, {"letra": "B", "texto": "Detectar una necesidad o problema real de un grupo de personas"}, {"letra": "C", "texto": "Fijar un precio aleatorio"}, {"letra": "D", "texto": "Diseñar el logotipo definitivo"}], "respuesta_correcta": {"letra": "B", "texto": "Detectar una necesidad o problema real de un grupo de personas"}, "explicacion": "La respuesta correcta es: Detectar una necesidad o problema real de un grupo de personas.", "ra": "RA4"}, {"id": 47, "sourceId": "q47", "pregunta": "¿Qué es una propuesta de valor?", "opciones": [{"letra": "A", "texto": "La cantidad de empleados de la competencia"}, {"letra": "B", "texto": "El nombre del banco de la empresa"}, {"letra": "C", "texto": "El listado de impuestos pendientes"}, {"letra": "D", "texto": "El beneficio diferencial que se ofrece a un segmento de clientes"}], "respuesta_correcta": {"letra": "D", "texto": "El beneficio diferencial que se ofrece a un segmento de clientes"}, "explicacion": "La respuesta correcta es: El beneficio diferencial que se ofrece a un segmento de clientes.", "ra": "RA4"}, {"id": 48, "sourceId": "q48", "pregunta": "¿Qué caracteriza una idea emprendedora con valor social?", "opciones": [{"letra": "A", "texto": "Medir únicamente ventas inmediatas"}, {"letra": "B", "texto": "Ignorar a los colectivos afectados"}, {"letra": "C", "texto": "Atender necesidades colectivas y generar impacto positivo"}, {"letra": "D", "texto": "Eliminar cualquier compromiso ético"}], "respuesta_correcta": {"letra": "C", "texto": "Atender necesidades colectivas y generar impacto positivo"}, "explicacion": "La respuesta correcta es: Atender necesidades colectivas y generar impacto positivo.", "ra": "RA4"}, {"id": 49, "sourceId": "q49", "pregunta": "¿Qué herramienta permite representar elementos esenciales de un modelo de negocio?", "opciones": [{"letra": "A", "texto": "Recibo de nómina"}, {"letra": "B", "texto": "Lienzo de modelo de negocio o Canvas"}, {"letra": "C", "texto": "Libro mayor"}, {"letra": "D", "texto": "Parte de accidentes"}], "respuesta_correcta": {"letra": "B", "texto": "Lienzo de modelo de negocio o Canvas"}, "explicacion": "La respuesta correcta es: Lienzo de modelo de negocio o Canvas.", "ra": "RA4"}, {"id": 50, "sourceId": "q50", "pregunta": "¿Qué describe el segmento de clientes de un modelo de negocio?", "opciones": [{"letra": "A", "texto": "Las máquinas utilizadas"}, {"letra": "B", "texto": "Las deudas financieras"}, {"letra": "C", "texto": "Las obligaciones tributarias"}, {"letra": "D", "texto": "Los grupos a los que se dirige la propuesta"}], "respuesta_correcta": {"letra": "D", "texto": "Los grupos a los que se dirige la propuesta"}, "explicacion": "La respuesta correcta es: Los grupos a los que se dirige la propuesta.", "ra": "RA4"}, {"id": 51, "sourceId": "q51", "pregunta": "¿Qué son los canales en un modelo de negocio?", "opciones": [{"letra": "A", "texto": "Las cuotas de un préstamo"}, {"letra": "B", "texto": "Los salarios de la plantilla"}, {"letra": "C", "texto": "Las reservas legales"}, {"letra": "D", "texto": "Las vías para comunicar, distribuir y entregar valor al cliente"}], "respuesta_correcta": {"letra": "D", "texto": "Las vías para comunicar, distribuir y entregar valor al cliente"}, "explicacion": "La respuesta correcta es: Las vías para comunicar, distribuir y entregar valor al cliente.", "ra": "RA4"}, {"id": 52, "sourceId": "q52", "pregunta": "¿Qué evalúa un balance social?", "opciones": [{"letra": "A", "texto": "Únicamente el dinero de caja"}, {"letra": "B", "texto": "Exclusivamente los impuestos"}, {"letra": "C", "texto": "Solo las ventas diarias"}, {"letra": "D", "texto": "Los efectos sociales y éticos de la actividad de una organización"}], "respuesta_correcta": {"letra": "D", "texto": "Los efectos sociales y éticos de la actividad de una organización"}, "explicacion": "La respuesta correcta es: Los efectos sociales y éticos de la actividad de una organización.", "ra": "RA4"}, {"id": 53, "sourceId": "q53", "pregunta": "¿Qué principio corresponde a un modelo empresarial equitativo?", "opciones": [{"letra": "A", "texto": "Promover igualdad de oportunidades y trato justo"}, {"letra": "B", "texto": "Ignorar las condiciones laborales"}, {"letra": "C", "texto": "Ocultar impactos sobre la comunidad"}, {"letra": "D", "texto": "Discriminar sin justificación"}], "respuesta_correcta": {"letra": "A", "texto": "Promover igualdad de oportunidades y trato justo"}, "explicacion": "La respuesta correcta es: Promover igualdad de oportunidades y trato justo.", "ra": "RA4"}, {"id": 54, "sourceId": "q54", "pregunta": "¿Qué pertenece al macroentorno empresarial?", "opciones": [{"letra": "A", "texto": "Factores económicos, legales, tecnológicos y socioculturales"}, {"letra": "B", "texto": "Los proveedores directos exclusivamente"}, {"letra": "C", "texto": "El inventario del almacén"}, {"letra": "D", "texto": "La plantilla de una única empresa"}], "respuesta_correcta": {"letra": "A", "texto": "Factores económicos, legales, tecnológicos y socioculturales"}, "explicacion": "La respuesta correcta es: Factores económicos, legales, tecnológicos y socioculturales.", "ra": "RA4"}, {"id": 55, "sourceId": "q55", "pregunta": "¿Qué elemento forma parte del microentorno?", "opciones": [{"letra": "A", "texto": "La legislación europea en general"}, {"letra": "B", "texto": "Clientes, proveedores y competidores cercanos al negocio"}, {"letra": "C", "texto": "Los cambios demográficos nacionales exclusivamente"}, {"letra": "D", "texto": "La inflación mundial únicamente"}], "respuesta_correcta": {"letra": "B", "texto": "Clientes, proveedores y competidores cercanos al negocio"}, "explicacion": "La respuesta correcta es: Clientes, proveedores y competidores cercanos al negocio.", "ra": "RA4"}, {"id": 56, "sourceId": "q56", "pregunta": "¿Para qué sirve un análisis DAFO?", "opciones": [{"letra": "A", "texto": "Identificar debilidades, amenazas, fortalezas y oportunidades"}, {"letra": "B", "texto": "Determinar el calendario escolar"}, {"letra": "C", "texto": "Calcular solo el IVA"}, {"letra": "D", "texto": "Registrar facturas de compra"}], "respuesta_correcta": {"letra": "A", "texto": "Identificar debilidades, amenazas, fortalezas y oportunidades"}, "explicacion": "La respuesta correcta es: Identificar debilidades, amenazas, fortalezas y oportunidades.", "ra": "RA4"}, {"id": 57, "sourceId": "q57", "pregunta": "¿Qué se busca en una entrevista de problema?", "opciones": [{"letra": "A", "texto": "Comprender necesidades y experiencias reales sin inducir respuestas"}, {"letra": "B", "texto": "Convencer al entrevistado de comprar inmediatamente"}, {"letra": "C", "texto": "Defender la solución antes de escuchar"}, {"letra": "D", "texto": "Evitar preguntar por dificultades"}], "respuesta_correcta": {"letra": "A", "texto": "Comprender necesidades y experiencias reales sin inducir respuestas"}, "explicacion": "La respuesta correcta es: Comprender necesidades y experiencias reales sin inducir respuestas.", "ra": "RA4"}, {"id": 58, "sourceId": "q58", "pregunta": "¿Qué es un prototipo?", "opciones": [{"letra": "A", "texto": "El producto final sin posibilidad de cambios"}, {"letra": "B", "texto": "Una licencia fiscal"}, {"letra": "C", "texto": "Un contrato de financiación"}, {"letra": "D", "texto": "Una representación inicial de la solución para probar y aprender"}], "respuesta_correcta": {"letra": "D", "texto": "Una representación inicial de la solución para probar y aprender"}, "explicacion": "La respuesta correcta es: Una representación inicial de la solución para probar y aprender.", "ra": "RA4"}, {"id": 59, "sourceId": "q59", "pregunta": "¿Qué indica validar una idea de negocio?", "opciones": [{"letra": "A", "texto": "Evitar recibir opiniones críticas"}, {"letra": "B", "texto": "Lanzarla sin pruebas"}, {"letra": "C", "texto": "Suponer que gustará a todo el mundo"}, {"letra": "D", "texto": "Contrastar sus hipótesis con usuarios y evidencias"}], "respuesta_correcta": {"letra": "D", "texto": "Contrastar sus hipótesis con usuarios y evidencias"}, "explicacion": "La respuesta correcta es: Contrastar sus hipótesis con usuarios y evidencias.", "ra": "RA4"}, {"id": 60, "sourceId": "q60", "pregunta": "¿Qué son las cuatro variables clásicas del marketing mix?", "opciones": [{"letra": "A", "texto": "Misión, visión, riesgo y préstamo"}, {"letra": "B", "texto": "Producto, precio, distribución y promoción"}, {"letra": "C", "texto": "Oferta, demanda, IVA y IRPF"}, {"letra": "D", "texto": "Activo, pasivo, patrimonio y caja"}], "respuesta_correcta": {"letra": "B", "texto": "Producto, precio, distribución y promoción"}, "explicacion": "La respuesta correcta es: Producto, precio, distribución y promoción.", "ra": "RA4"}, {"id": 61, "sourceId": "q61", "pregunta": "¿Qué caracteriza la innovación social?", "opciones": [{"letra": "A", "texto": "Centrarse exclusivamente en publicidad"}, {"letra": "B", "texto": "Evitar la participación comunitaria"}, {"letra": "C", "texto": "Renunciar a evaluar el impacto"}, {"letra": "D", "texto": "Desarrollar respuestas nuevas y eficaces a necesidades sociales"}], "respuesta_correcta": {"letra": "D", "texto": "Desarrollar respuestas nuevas y eficaces a necesidades sociales"}, "explicacion": "La respuesta correcta es: Desarrollar respuestas nuevas y eficaces a necesidades sociales.", "ra": "RA5"}, {"id": 62, "sourceId": "q62", "pregunta": "¿Qué conducta expresa liderazgo ético?", "opciones": [{"letra": "A", "texto": "Ignorar condiciones de trabajo"}, {"letra": "B", "texto": "Priorizar resultados a cualquier coste"}, {"letra": "C", "texto": "Tomar decisiones transparentes y responsables con las personas afectadas"}, {"letra": "D", "texto": "Ocultar conflictos de interés"}], "respuesta_correcta": {"letra": "C", "texto": "Tomar decisiones transparentes y responsables con las personas afectadas"}, "explicacion": "La respuesta correcta es: Tomar decisiones transparentes y responsables con las personas afectadas.", "ra": "RA5"}, {"id": 63, "sourceId": "q63", "pregunta": "¿Qué puede aportar la digitalización a un negocio?", "opciones": [{"letra": "A", "texto": "Eliminar automáticamente todos los riesgos"}, {"letra": "B", "texto": "Garantizar ventas sin estrategia"}, {"letra": "C", "texto": "Automatizar procesos y mejorar acceso a información y servicios"}, {"letra": "D", "texto": "Sustituir siempre el criterio profesional"}], "respuesta_correcta": {"letra": "C", "texto": "Automatizar procesos y mejorar acceso a información y servicios"}, "explicacion": "La respuesta correcta es: Automatizar procesos y mejorar acceso a información y servicios.", "ra": "RA5"}, {"id": 64, "sourceId": "q64", "pregunta": "¿Cuál es una fase habitual del design thinking?", "opciones": [{"letra": "A", "texto": "Empatizar con las personas usuarias"}, {"letra": "B", "texto": "Cerrar el proyecto antes de investigar"}, {"letra": "C", "texto": "Prescindir de pruebas"}, {"letra": "D", "texto": "Evitar generar ideas"}], "respuesta_correcta": {"letra": "A", "texto": "Empatizar con las personas usuarias"}, "explicacion": "La respuesta correcta es: Empatizar con las personas usuarias.", "ra": "RA5"}, {"id": 65, "sourceId": "q65", "pregunta": "¿Qué finalidad tiene probar un prototipo en design thinking?", "opciones": [{"letra": "A", "texto": "Evitar hablar con usuarios"}, {"letra": "B", "texto": "Recoger información para mejorar la solución"}, {"letra": "C", "texto": "Impedir nuevas propuestas"}, {"letra": "D", "texto": "Demostrar que toda hipótesis inicial es correcta"}], "respuesta_correcta": {"letra": "B", "texto": "Recoger información para mejorar la solución"}, "explicacion": "La respuesta correcta es: Recoger información para mejorar la solución.", "ra": "RA5"}, {"id": 66, "sourceId": "q66", "pregunta": "¿Qué implica alinear un negocio con los ODS?", "opciones": [{"letra": "A", "texto": "Omitir indicadores de impacto"}, {"letra": "B", "texto": "Usar los ODS solo como decoración"}, {"letra": "C", "texto": "Integrar objetivos sociales y ambientales relevantes en su actividad"}, {"letra": "D", "texto": "Ignorar la cadena de suministro"}], "respuesta_correcta": {"letra": "C", "texto": "Integrar objetivos sociales y ambientales relevantes en su actividad"}, "explicacion": "La respuesta correcta es: Integrar objetivos sociales y ambientales relevantes en su actividad.", "ra": "RA5"}, {"id": 67, "sourceId": "q67", "pregunta": "¿Qué caracteriza a una persona empresaria individual?", "opciones": [{"letra": "A", "texto": "Tiene siempre responsabilidad limitada al capital aportado"}, {"letra": "B", "texto": "Necesita obligatoriamente cinco socios"}, {"letra": "C", "texto": "Actúa en nombre propio y responde generalmente con su patrimonio"}, {"letra": "D", "texto": "Debe emitir acciones cotizadas"}], "respuesta_correcta": {"letra": "C", "texto": "Actúa en nombre propio y responde generalmente con su patrimonio"}, "explicacion": "La respuesta correcta es: Actúa en nombre propio y responde generalmente con su patrimonio.", "ra": "RA5"}, {"id": 68, "sourceId": "q68", "pregunta": "¿Qué caracteriza una sociedad de responsabilidad limitada?", "opciones": [{"letra": "A", "texto": "Solo puede constituirse con cien socios"}, {"letra": "B", "texto": "Todos los socios responden ilimitadamente por regla general"}, {"letra": "C", "texto": "No tiene personalidad jurídica"}, {"letra": "D", "texto": "En general, los socios no responden personalmente de las deudas sociales"}], "respuesta_correcta": {"letra": "D", "texto": "En general, los socios no responden personalmente de las deudas sociales"}, "explicacion": "La respuesta correcta es: En general, los socios no responden personalmente de las deudas sociales.", "ra": "RA5"}, {"id": 69, "sourceId": "q69", "pregunta": "¿Qué es una cooperativa?", "opciones": [{"letra": "A", "texto": "Una organización de personas que se asocian para satisfacer necesidades comunes democráticamente"}, {"letra": "B", "texto": "Una asociación sin actividad económica posible"}, {"letra": "C", "texto": "Una empresa pública obligatoria"}, {"letra": "D", "texto": "Un contrato temporal de trabajo"}], "respuesta_correcta": {"letra": "A", "texto": "Una organización de personas que se asocian para satisfacer necesidades comunes democráticamente"}, "explicacion": "La respuesta correcta es: Una organización de personas que se asocian para satisfacer necesidades comunes democráticamente.", "ra": "RA5"}, {"id": 70, "sourceId": "q70", "pregunta": "¿Qué criterio conviene valorar al elegir forma jurídica?", "opciones": [{"letra": "A", "texto": "Únicamente el color del logotipo"}, {"letra": "B", "texto": "Responsabilidad, número de socios, actividad y necesidades de financiación"}, {"letra": "C", "texto": "Solo la ubicación del mobiliario"}, {"letra": "D", "texto": "Exclusivamente la edad de los clientes"}], "respuesta_correcta": {"letra": "B", "texto": "Responsabilidad, número de socios, actividad y necesidades de financiación"}, "explicacion": "La respuesta correcta es: Responsabilidad, número de socios, actividad y necesidades de financiación.", "ra": "RA5"}, {"id": 71, "sourceId": "q71", "pregunta": "¿Qué es la inversión inicial de un proyecto?", "opciones": [{"letra": "A", "texto": "La totalidad de beneficios futuros"}, {"letra": "B", "texto": "Solo los ingresos obtenidos el segundo año"}, {"letra": "C", "texto": "El IVA repercutido a clientes"}, {"letra": "D", "texto": "Los recursos necesarios para poner en marcha la actividad"}], "respuesta_correcta": {"letra": "D", "texto": "Los recursos necesarios para poner en marcha la actividad"}, "explicacion": "La respuesta correcta es: Los recursos necesarios para poner en marcha la actividad.", "ra": "RA5"}, {"id": 72, "sourceId": "q72", "pregunta": "¿Qué diferencia un coste fijo de uno variable?", "opciones": [{"letra": "A", "texto": "Ambos dependen siempre exactamente de las ventas"}, {"letra": "B", "texto": "El variable nunca cambia"}, {"letra": "C", "texto": "El fijo no cambia directamente con el volumen de actividad dentro de un rango; el variable sí"}, {"letra": "D", "texto": "El fijo solo existe en empresas grandes"}], "respuesta_correcta": {"letra": "C", "texto": "El fijo no cambia directamente con el volumen de actividad dentro de un rango; el variable sí"}, "explicacion": "La respuesta correcta es: El fijo no cambia directamente con el volumen de actividad dentro de un rango; el variable sí.", "ra": "RA5"}, {"id": 73, "sourceId": "q73", "pregunta": "¿Qué expresa el punto muerto o umbral de rentabilidad?", "opciones": [{"letra": "A", "texto": "El total de dinero prestado"}, {"letra": "B", "texto": "El valor del patrimonio personal"}, {"letra": "C", "texto": "El nivel de ventas en el que ingresos totales igualan costes totales"}, {"letra": "D", "texto": "El máximo beneficio posible"}], "respuesta_correcta": {"letra": "C", "texto": "El nivel de ventas en el que ingresos totales igualan costes totales"}, "explicacion": "La respuesta correcta es: El nivel de ventas en el que ingresos totales igualan costes totales.", "ra": "RA5"}, {"id": 74, "sourceId": "q74", "pregunta": "¿Cómo se calcula el fondo de maniobra?", "opciones": [{"letra": "A", "texto": "Ventas menos amortización acumulada"}, {"letra": "B", "texto": "Activo corriente menos pasivo corriente"}, {"letra": "C", "texto": "Pasivo no corriente más reservas"}, {"letra": "D", "texto": "Activo no corriente menos patrimonio neto"}], "respuesta_correcta": {"letra": "B", "texto": "Activo corriente menos pasivo corriente"}, "explicacion": "La respuesta correcta es: Activo corriente menos pasivo corriente.", "ra": "RA5"}, {"id": 75, "sourceId": "q75", "pregunta": "¿Qué caracteriza una opción de financiación socialmente responsable?", "opciones": [{"letra": "A", "texto": "Descartar la transparencia del proyecto"}, {"letra": "B", "texto": "Considerar criterios ambientales, sociales y de buen gobierno junto a los financieros"}, {"letra": "C", "texto": "Ignorar el destino de los fondos"}, {"letra": "D", "texto": "Valorar únicamente la rentabilidad inmediata"}], "respuesta_correcta": {"letra": "B", "texto": "Considerar criterios ambientales, sociales y de buen gobierno junto a los financieros"}, "explicacion": "La respuesta correcta es: Considerar criterios ambientales, sociales y de buen gobierno junto a los financieros.", "ra": "RA5"}];
+const TOTAL = QUESTIONS.length;
+const STORAGE_KEY = SUBJECT.storageKey;
+const EXP_LABEL = SUBJECT.explanationLabel;
+
+const QUESTION_BY_ID = new Map(QUESTIONS.map((q, index) => [String(q.id), { q, index }]));
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char]));
+}
+function fold(value) {
+  return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+function round1(number) { return Math.round(number * 10) / 10; }
+function formatNota(number) { return Number(number).toFixed(1).replace('.', ','); }
+function formatDate(iso) {
+  try {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return String(iso);
+    return date.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+      ' · ' + date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  } catch (error) { return String(iso); }
+}
+function shuffleArray(list) {
+  const copy = list.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function normalizeAttempt(attempt) {
+  const answers = {};
+  if (attempt.answers && typeof attempt.answers === 'object') {
+    for (const [id, letter] of Object.entries(attempt.answers)) {
+      if (QUESTION_BY_ID.has(String(id)) && typeof letter === 'string') answers[String(id)] = letter;
+    }
+  }
+  let questionIds = Array.isArray(attempt.questionIds)
+    ? attempt.questionIds.map(String).filter(id => QUESTION_BY_ID.has(id))
+    : [];
+  if (!questionIds.length) questionIds = QUESTIONS.map(q => String(q.id));
+  const total = Number.isFinite(Number(attempt.total)) && Number(attempt.total) > 0
+    ? Number(attempt.total) : questionIds.length;
+  return {
+    id: String(attempt.id || ('a_' + Math.random().toString(36).slice(2, 10))),
+    type: attempt.type === 'review' ? 'review' : 'exam',
+    date: attempt.date || new Date().toISOString(),
+    total,
+    correct: Number(attempt.correct) || 0,
+    wrong: Number(attempt.wrong) || 0,
+    unanswered: Number(attempt.unanswered) || 0,
+    score: Number.isFinite(Number(attempt.score)) ? Number(attempt.score) : 0,
+    pendingAfter: Number(attempt.pendingAfter) || 0,
+    answers,
+    questionIds
+  };
+}
+
+function loadStore() {
+  const fallback = { pending: [], attempts: [] };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    const pending = Array.isArray(parsed.pending)
+      ? [...new Set(parsed.pending.map(String))].filter(id => QUESTION_BY_ID.has(id))
+      : [];
+    const attempts = Array.isArray(parsed.attempts)
+      ? parsed.attempts.filter(a => a && typeof a === 'object').map(normalizeAttempt)
+      : [];
+    return { pending, attempts };
+  } catch (error) {
+    return fallback;
+  }
+}
+
+let store = loadStore();
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch (error) { /* almacenamiento no disponible */ }
+}
+function isPending(id) { return store.pending.includes(String(id)); }
+function addPending(id) {
+  id = String(id);
+  if (QUESTION_BY_ID.has(id) && !store.pending.includes(id)) store.pending.push(id);
+}
+function removePending(id) {
+  id = String(id);
+  store.pending = store.pending.filter(item => item !== id);
+}
+
+const examState = {
+  active: false,
+  order: [],
+  current: 0,
+  answers: {},
+  resultRecord: null,
+  resultFilter: 'all',
+  shuffle: false
+};
+const reviewState = {
+  active: false,
+  order: [],
+  current: 0,
+  answers: {},
+  correct: 0,
+  wrong: 0,
+  initialCount: 0,
+  finishedRecord: null,
+  filter: 'all'
+};
+let historyFilter = 'all';
+
+function updateHeader() {
+  const pending = store.pending.length;
+  const exams = store.attempts.filter(a => a.type === 'exam').length;
+  const pendingEl = $('#hdr-pending');
+  const examsEl = $('#hdr-exams');
+  const badge = $('#pending-badge');
+  if (pendingEl) pendingEl.textContent = pending;
+  if (examsEl) examsEl.textContent = exams;
+  if (badge) {
+    badge.textContent = pending;
+    badge.classList.toggle('zero', pending === 0);
+  }
+}
+
+function showConfirm({ title, message, confirmLabel = 'Aceptar', cancelLabel = 'Cancelar', onConfirm }) {
+  const root = $('#modal-root');
+  root.innerHTML = `
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <span class="eyebrow">Confirmar</span>
+      <h2 id="modal-title">${esc(title)}</h2>
+      <p>${esc(message)}</p>
+      <div class="modal-actions">
+        <button type="button" class="btn subtle modal-cancel">${esc(cancelLabel)}</button>
+        <button type="button" class="btn primary modal-confirm">${esc(confirmLabel)}</button>
+      </div>
+    </div>`;
+  root.classList.add('open');
+  const close = () => {
+    root.classList.remove('open');
+    root.innerHTML = '';
+  };
+  root.querySelector('.modal-cancel').addEventListener('click', close);
+  root.querySelector('.modal-backdrop').addEventListener('click', close);
+  root.querySelector('.modal-confirm').addEventListener('click', () => {
+    close();
+    onConfirm();
+  });
+}
+function attemptCounts(record) {
+  const qids = record.questionIds && record.questionIds.length
+    ? record.questionIds : QUESTIONS.map(q => String(q.id));
+  const counts = { all: 0, correct: 0, wrong: 0, unanswered: 0 };
+  for (const id of qids) {
+    const entry = QUESTION_BY_ID.get(String(id));
+    if (!entry) continue;
+    counts.all++;
+    const selected = record.answers ? record.answers[String(id)] : null;
+    if (!selected) counts.unanswered++;
+    else if (selected === entry.q.respuesta_correcta.letra) counts.correct++;
+    else counts.wrong++;
+  }
+  return { qids, counts };
+}
+
+function reviewListHTML(record, filter) {
+  const { qids, counts } = attemptCounts(record);
+  const allowed = ['all', 'wrong', 'correct'];
+  if (record.type === 'exam') allowed.push('unanswered');
+  if (!allowed.includes(filter)) filter = 'all';
+  const filters = [
+    ['all', 'Todas'],
+    ['wrong', 'Falladas'],
+    ['correct', 'Correctas']
+  ];
+  if (record.type === 'exam') filters.push(['unanswered', 'Sin responder']);
+  const filterButtons = filters.map(([key, label]) =>
+    `<button type="button" class="filter-chip ${filter === key ? 'active' : ''}" data-filter="${key}">${label} <span>${counts[key]}</span></button>`
+  ).join('');
+  const items = [];
+  for (const id of qids) {
+    const entry = QUESTION_BY_ID.get(String(id));
+    if (!entry) continue;
+    const selected = record.answers ? record.answers[String(id)] || null : null;
+    const isCorrect = !!selected && selected === entry.q.respuesta_correcta.letra;
+    const isSkipped = !selected;
+    if (filter === 'wrong' && !(selected && !isCorrect)) continue;
+    if (filter === 'correct' && !isCorrect) continue;
+    if (filter === 'unanswered' && !isSkipped) continue;
+    items.push(reviewItemHTML(entry.q, selected));
+  }
+  const heading = record.type === 'review' ? 'Revisión del repaso' : 'Revisión del examen';
+  return `
+    <div class="review-toolbar">
+      <div>
+        <span class="eyebrow">Respuestas y explicaciones</span>
+        <h3>${heading}</h3>
+      </div>
+      <div class="filter-group" role="group" aria-label="Filtrar preguntas">${filterButtons}</div>
+    </div>
+    <div class="review-list">${items.length ? items.join('') : '<div class="empty-soft">No hay preguntas en este filtro.</div>'}</div>`;
+}
+
+function reviewItemHTML(q, selected) {
+  const correct = q.respuesta_correcta;
+  const isCorrect = !!selected && selected === correct.letra;
+  const skipped = !selected;
+  const statusClass = isCorrect ? 'ok' : skipped ? 'skip' : 'ko';
+  const statusText = isCorrect ? 'Correcta' : skipped ? 'Sin responder' : 'Incorrecta';
+  const itemClass = isCorrect ? 'is-correct' : skipped ? 'is-skipped' : 'is-wrong';
+  const optionsHTML = q.opciones.map(opt => {
+    const isCorrectOpt = opt.letra === correct.letra;
+    const isSelected = selected === opt.letra;
+    let optionClass = 'review-opt';
+    if (isCorrectOpt) optionClass += ' correct-answer';
+    if (isSelected) optionClass += isCorrectOpt ? ' selected-correct' : ' selected-wrong';
+    let tags = '';
+    if (isCorrectOpt) tags += '<span class="tag tag-ok">Respuesta correcta</span>';
+    if (isSelected) tags += `<span class="tag ${isCorrectOpt ? 'tag-ok' : 'tag-ko'}">Tu respuesta</span>`;
+    return `
+      <div class="${optionClass}">
+        <span class="letter">${esc(opt.letra)}</span>
+        <span class="option-text">${esc(opt.texto)}</span>
+        <span class="tags">${tags}</span>
+      </div>`;
+  }).join('');
+  return `
+    <article class="review-item card-soft ${itemClass}">
+      <div class="review-head">
+        <span class="q-id">Pregunta #${esc(q.id)}${q.ra ? ' · ' + esc(q.ra) : ''}</span>
+        <span class="status-pill ${statusClass}">${statusText}</span>
+      </div>
+      <h3 class="review-question">${esc(q.pregunta)}</h3>
+      <div class="review-options">${optionsHTML}</div>
+      <div class="explanation">
+        <span class="exp-label">${esc(EXP_LABEL)}</span>
+        <p>${esc(q.explicacion)}</p>
+      </div>
+    </article>`;
+}
+
+function optionButtonHTML(opt, selected) {
+  return `
+    <button type="button" class="option ${selected ? 'selected' : ''}" data-letter="${esc(opt.letra)}">
+      <span class="letter">${esc(opt.letra)}</span>
+      <span class="option-text">${esc(opt.texto)}</span>
+    </button>`;
+}
+
+function reviewOptionButtonHTML(q, opt, selected) {
+  const wasAnswered = !!selected;
+  const isCorrectOpt = opt.letra === q.respuesta_correcta.letra;
+  const isSelected = selected === opt.letra;
+  let cls = 'option review-option';
+  if (wasAnswered) {
+    if (isCorrectOpt) cls += ' correct';
+    else if (isSelected) cls += ' wrong';
+    else cls += ' dimmed';
+  }
+  let tag = '';
+  if (wasAnswered) {
+    if (isSelected && isCorrectOpt) tag = '<span class="opt-tag">Correcta · tu respuesta</span>';
+    else if (isSelected) tag = '<span class="opt-tag">Tu respuesta</span>';
+    else if (isCorrectOpt) tag = '<span class="opt-tag">Respuesta correcta</span>';
+  }
+  return `
+    <button type="button" class="${cls}" data-letter="${esc(opt.letra)}" ${wasAnswered ? 'disabled' : ''}>
+      <span class="letter">${esc(opt.letra)}</span>
+      <span class="option-text">${esc(opt.texto)}</span>
+      ${tag}
+    </button>`;
+}
+/* Examen completo */
+function examIntroHTML() {
+  const last = store.attempts.find(a => a.type === 'exam');
+  const lastHTML = last ? `
+    <div class="last-attempt card-soft">
+      <div>
+        <span class="eyebrow">Último examen</span>
+        <p>${esc(formatDate(last.date))} · Nota <strong>${formatNota(last.score)}/10</strong> · ${last.correct} aciertos · ${last.wrong} errores</p>
+      </div>
+      <button type="button" class="btn subtle" id="btn-view-last">Ver revisión</button>
+    </div>` : '';
+  const pendingButton = store.pending.length > 0
+    ? `<button type="button" class="btn secondary" id="btn-review-from-intro">Repasar fallos (${store.pending.length})</button>`
+    : '';
+  return `
+    <div class="hero-card card">
+      <div class="hero-copy">
+        <span class="eyebrow">Examen completo</span>
+        <h2>Pon a prueba lo que sabes</h2>
+        <p class="lead">Responde las <strong>${TOTAL} preguntas</strong> del simulador y corrige el examen al finalizar. Verás tu nota, los aciertos y los errores, y podrás revisar cada respuesta con su explicación.</p>
+        <div class="hero-actions">
+          <label class="check-card">
+            <input type="checkbox" id="exam-shuffle" ${examState.shuffle ? 'checked' : ''}>
+            <span><strong>Orden aleatorio</strong><small>Mezcla las preguntas al empezar</small></span>
+          </label>
+          <button type="button" class="btn primary btn-lg" id="btn-start-exam">Comenzar examen →</button>
+          ${pendingButton}
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="info-tile"><span class="info-num">${TOTAL}</span><span>preguntas</span></div>
+        <div class="info-tile"><span class="info-num">4</span><span>opciones por pregunta</span></div>
+        <div class="info-tile"><span class="info-num">${store.pending.length}</span><span>fallos pendientes</span></div>
+      </div>
+    </div>
+    ${lastHTML}
+    <div class="feature-grid">
+      <div class="feature-card"><span class="feature-dot">1</span><h3>Examen y corrección</h3><p>Responde a tu ritmo, navega entre preguntas y corrige todo al finalizar.</p></div>
+      <div class="feature-card"><span class="feature-dot">2</span><h3>Repaso de fallos</h3><p>Guarda las preguntas falladas y repásalas hasta acertarlas todas.</p></div>
+      <div class="feature-card"><span class="feature-dot">3</span><h3>Progreso guardado</h3><p>Tu historial, tus resultados y tus fallos pendientes se conservan en este navegador.</p></div>
+    </div>`;
+}
+
+function examActiveHTML() {
+  const q = QUESTIONS[examState.order[examState.current]];
+  const id = String(q.id);
+  const selected = examState.answers[id] || null;
+  const answeredCount = Object.keys(examState.answers).length;
+  const progress = ((examState.current + 1) / TOTAL) * 100;
+  const dots = examState.order.map((qIndex, position) => {
+    const dotId = String(QUESTIONS[qIndex].id);
+    const classes = ['dot'];
+    if (examState.answers[dotId]) classes.push('answered');
+    if (position === examState.current) classes.push('current');
+    return `<button type="button" class="${classes.join(' ')}" data-goto="${position}" title="Pregunta ${position + 1}" aria-label="Ir a la pregunta ${position + 1}">${position + 1}</button>`;
+  }).join('');
+  const isLast = examState.current === TOTAL - 1;
+  return `
+    <article class="exam-shell card">
+      <div class="exam-head">
+        <div><span class="pill">Examen completo</span><span class="muted text-small">Pregunta ${examState.current + 1} de ${TOTAL}</span></div>
+        <button type="button" class="btn subtle" id="btn-finish-exam">Finalizar examen</button>
+      </div>
+      <div class="progress"><span style="width:${progress}%"></span></div>
+      <div class="question-card">
+        <div class="q-meta">
+          <span class="q-id">Pregunta #${esc(q.id)}${q.ra ? ' · ' + esc(q.ra) : ''}</span>
+          <span class="q-answered ${selected ? 'yes' : ''}">${selected ? 'Respondida' : 'Sin responder'}</span>
+        </div>
+        <h2 class="question-title">${esc(q.pregunta)}</h2>
+        <div class="options" role="group" aria-label="Opciones de respuesta">
+          ${q.opciones.map(opt => optionButtonHTML(opt, opt.letra === selected)).join('')}
+        </div>
+      </div>
+      <div class="nav-row">
+        <button type="button" class="btn secondary" id="btn-prev" ${examState.current === 0 ? 'disabled' : ''}>← Anterior</button>
+        <span class="nav-status">${answeredCount} de ${TOTAL} respondidas</span>
+        ${isLast
+          ? '<button type="button" class="btn primary" id="btn-finish-exam-bottom">Finalizar examen</button>'
+          : '<button type="button" class="btn secondary" id="btn-next">Siguiente →</button>'}
+      </div>
+      <details class="dots-wrap" ${TOTAL <= 60 ? 'open' : ''}>
+        <summary>Mapa de preguntas</summary>
+        <div class="dots">${dots}</div>
+      </details>
+    </article>`;
+}
+
+function examSummaryHTML(record) {
+  const pct = record.total ? Math.round((record.correct / record.total) * 100) : 0;
+  const pending = store.pending.length;
+  const headline = pct >= 70 ? '¡Buen trabajo!' : pct >= 50 ? 'Aprobado, sigue así' : 'Sigue practicando';
+  return `
+    <section class="result-summary card">
+      <div class="result-head">
+        <div>
+          <span class="eyebrow">Examen finalizado</span>
+          <h2 class="result-title">${headline}</h2>
+          <p class="muted text-small">${esc(formatDate(record.date))} · ${record.total} preguntas</p>
+        </div>
+        <div class="score-ring" style="--pct:${pct}%"><div><strong>${formatNota(record.score)}</strong><span>sobre 10</span></div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card ok"><strong>${record.correct}</strong><span>Aciertos</span></div>
+        <div class="stat-card ko"><strong>${record.wrong}</strong><span>Errores</span></div>
+        <div class="stat-card skip"><strong>${record.unanswered || 0}</strong><span>Sin responder</span></div>
+        <div class="stat-card soft"><strong>${pending}</strong><span>Fallos pendientes</span></div>
+      </div>
+      ${pending === 0
+        ? `<div class="banner success"><span class="banner-icon">✓</span><div><strong>¡Has superado todos los fallos!</strong><p>No tienes preguntas pendientes de repaso.</p></div></div>`
+        : `<div class="banner soft"><span class="banner-icon">↻</span><div><strong>Tienes ${pending} pregunta${pending === 1 ? '' : 's'} pendiente${pending === 1 ? '' : 's'}</strong><p>Repasa solo las preguntas falladas cuando quieras.</p></div></div>`}
+      <div class="result-actions">
+        ${pending > 0 ? `<button type="button" class="btn primary" data-action="go-review">Repasar fallos (${pending})</button>` : ''}
+        <button type="button" class="btn secondary" data-action="new-exam">Nuevo examen</button>
+        <button type="button" class="btn subtle" data-action="go-history">Ver historial</button>
+      </div>
+    </section>`;
+}
+
+function renderExam() {
+  const view = $('#exam-view');
+  if (examState.active) {
+    view.innerHTML = examActiveHTML();
+    bindExamActive();
+    return;
+  }
+  if (examState.resultRecord) {
+    view.innerHTML = `<div class="result-stack">${examSummaryHTML(examState.resultRecord)}<section class="review-section card">${reviewListHTML(examState.resultRecord, examState.resultFilter)}</section></div>`;
+    bindExamResult();
+    return;
+  }
+  view.innerHTML = examIntroHTML();
+  bindExamIntro();
+}
+
+function bindExamIntro() {
+  const view = $('#exam-view');
+  const shuffleInput = $('#exam-shuffle');
+  if (shuffleInput) shuffleInput.addEventListener('change', event => { examState.shuffle = event.target.checked; });
+  const startBtn = $('#btn-start-exam');
+  if (startBtn) startBtn.addEventListener('click', startExam);
+  const reviewBtn = $('#btn-review-from-intro');
+  if (reviewBtn) reviewBtn.addEventListener('click', startReviewSession);
+  const viewLast = $('#btn-view-last');
+  if (viewLast) viewLast.addEventListener('click', () => {
+    const last = store.attempts.find(a => a.type === 'exam');
+    if (!last) return;
+    examState.active = false;
+    examState.resultRecord = last;
+    examState.resultFilter = 'all';
+    renderExam();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+function bindExamActive() {
+  const view = $('#exam-view');
+  $$('.option[data-letter]', view).forEach(btn => btn.addEventListener('click', () => selectExamAnswer(btn.dataset.letter)));
+  const prev = $('#btn-prev');
+  if (prev) prev.addEventListener('click', () => goExam(-1));
+  const next = $('#btn-next');
+  if (next) next.addEventListener('click', () => goExam(1));
+  const finishTop = $('#btn-finish-exam');
+  if (finishTop) finishTop.addEventListener('click', requestFinishExam);
+  const finishBottom = $('#btn-finish-exam-bottom');
+  if (finishBottom) finishBottom.addEventListener('click', requestFinishExam);
+  $$('.dot[data-goto]', view).forEach(btn => btn.addEventListener('click', () => {
+    examState.current = Number(btn.dataset.goto);
+    renderExam();
+  }));
+}
+
+function bindExamResult() {
+  const view = $('#exam-view');
+  $$('[data-filter]', view).forEach(btn => btn.addEventListener('click', () => {
+    examState.resultFilter = btn.dataset.filter;
+    renderExam();
+  }));
+  const goReview = $('[data-action="go-review"]', view);
+  if (goReview) goReview.addEventListener('click', startReviewSession);
+  const newExam = $('[data-action="new-exam"]', view);
+  if (newExam) newExam.addEventListener('click', () => {
+    examState.resultRecord = null;
+    examState.active = false;
+    examState.resultFilter = 'all';
+    renderExam();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  const goHistory = $('[data-action="go-history"]', view);
+  if (goHistory) goHistory.addEventListener('click', () => switchTab('history'));
+}
+
+function startExam() {
+  const order = QUESTIONS.map((_, index) => index);
+  examState.active = true;
+  examState.order = examState.shuffle ? shuffleArray(order) : order;
+  examState.current = 0;
+  examState.answers = {};
+  examState.resultRecord = null;
+  examState.resultFilter = 'all';
+  renderExam();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectExamAnswer(letter) {
+  if (!examState.active) return;
+  const q = QUESTIONS[examState.order[examState.current]];
+  examState.answers[String(q.id)] = letter;
+  renderExam();
+}
+
+function goExam(delta) {
+  if (!examState.active) return;
+  const next = examState.current + delta;
+  if (next < 0 || next >= TOTAL) return;
+  examState.current = next;
+  renderExam();
+}
+
+function requestFinishExam() {
+  if (!examState.active) return;
+  const answered = Object.keys(examState.answers).length;
+  const missing = TOTAL - answered;
+  if (missing > 0) {
+    showConfirm({
+      title: `Quedan ${missing} pregunta${missing === 1 ? '' : 's'} sin responder`,
+      message: 'Las preguntas sin responder no sumarán aciertos. ¿Quieres finalizar el examen de todos modos?',
+      confirmLabel: 'Finalizar examen',
+      cancelLabel: 'Seguir respondiendo',
+      onConfirm: finalizeExam
+    });
+  } else {
+    finalizeExam();
+  }
+}
+
+function finalizeExam() {
+  if (!examState.active) return;
+  let correct = 0;
+  let wrong = 0;
+  let unanswered = 0;
+  const answersClean = {};
+  const correctIds = new Set();
+  const wrongIds = new Set();
+  for (const q of QUESTIONS) {
+    const id = String(q.id);
+    const selected = examState.answers[id] || null;
+    if (!selected) { unanswered++; continue; }
+    answersClean[id] = selected;
+    if (selected === q.respuesta_correcta.letra) {
+      correct++;
+      correctIds.add(id);
+    } else {
+      wrong++;
+      wrongIds.add(id);
+    }
+  }
+  store.pending = store.pending.filter(id => !correctIds.has(id));
+  wrongIds.forEach(id => { if (!store.pending.includes(id)) store.pending.push(id); });
+  const questionIds = examState.order.map(index => String(QUESTIONS[index].id));
+  const record = normalizeAttempt({
+    id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+    type: 'exam',
+    date: new Date().toISOString(),
+    total: TOTAL,
+    correct,
+    wrong,
+    unanswered,
+    score: round1((correct / TOTAL) * 10),
+    pendingAfter: store.pending.length,
+    answers: answersClean,
+    questionIds
+  });
+  store.attempts.unshift(record);
+  persist();
+  examState.active = false;
+  examState.resultRecord = record;
+  examState.resultFilter = 'all';
+  renderExam();
+  renderReview();
+  renderHistory();
+  updateHeader();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+/* Repaso exclusivo de fallos */
+function reviewIntroHTML() {
+  const pendingQs = QUESTIONS.filter(q => isPending(q.id));
+  const lastReview = store.attempts.find(a => a.type === 'review');
+  const lastHTML = lastReview ? `
+    <div class="last-attempt card-soft">
+      <div>
+        <span class="eyebrow">Último repaso</span>
+        <p>${esc(formatDate(lastReview.date))} · ${lastReview.correct}/${lastReview.total} acertadas · ${lastReview.pendingAfter} pendientes</p>
+      </div>
+      <button type="button" class="btn subtle" id="btn-view-last-review">Ver revisión</button>
+    </div>` : '';
+  if (!pendingQs.length) {
+    return `
+      <div class="success-card card">
+        <div class="success-icon" aria-hidden="true">✓</div>
+        <div>
+          <span class="eyebrow">Repaso de fallos</span>
+          <h2>¡Has superado todos los fallos!</h2>
+          <p>No tienes preguntas pendientes de repaso. Si fallas alguna pregunta en un examen, se guardará aquí automáticamente para que puedas practicarla.</p>
+        </div>
+      </div>
+      ${lastHTML}`;
+  }
+  const pendingList = pendingQs.map(q =>
+    `<li><span class="q-id">#${esc(q.id)}${q.ra ? ' · ' + esc(q.ra) : ''}</span><span>${esc(q.pregunta)}</span></li>`
+  ).join('');
+  return `
+    <div class="review-intro card">
+      <div class="review-intro-head">
+        <div>
+          <span class="eyebrow">Repaso exclusivo de fallos</span>
+          <h2>Tienes ${pendingQs.length} pregunta${pendingQs.length === 1 ? '' : 's'} pendiente${pendingQs.length === 1 ? '' : 's'}</h2>
+          <p>Este repaso incluye únicamente las preguntas que has fallado. Cuando aciertes una pregunta, desaparecerá de la lista de pendientes; si vuelves a fallarla, seguirá aquí para que puedas repetir el repaso.</p>
+        </div>
+        <button type="button" class="btn primary btn-lg" id="btn-start-review">Repasar fallos (${pendingQs.length})</button>
+      </div>
+      <div class="pending-box">
+        <h3>Preguntas pendientes</h3>
+        <ul class="pending-list">${pendingList}</ul>
+      </div>
+    </div>
+    ${lastHTML}`;
+}
+
+function reviewActiveHTML() {
+  const q = QUESTIONS[reviewState.order[reviewState.current]];
+  const id = String(q.id);
+  const selected = reviewState.answers[id] || null;
+  const answered = !!selected;
+  const isCorrect = answered && selected === q.respuesta_correcta.letra;
+  const progress = ((reviewState.current + 1) / reviewState.order.length) * 100;
+  const isLast = reviewState.current === reviewState.order.length - 1;
+  const optionsHTML = q.opciones.map(opt => reviewOptionButtonHTML(q, opt, selected)).join('');
+  const feedbackHTML = answered ? `
+    <div class="feedback ${isCorrect ? 'ok' : 'ko'}">
+      <div class="feedback-title">${isCorrect ? '¡Correcto! Esta pregunta ya no está pendiente.' : 'Incorrecto. La pregunta sigue pendiente.'}</div>
+      ${!isCorrect ? `<p class="feedback-correct">La respuesta correcta es <strong>${esc(q.respuesta_correcta.letra)}) ${esc(q.respuesta_correcta.texto)}</strong>.</p>` : ''}
+      <div class="explanation">
+        <span class="exp-label">${esc(EXP_LABEL)}</span>
+        <p>${esc(q.explicacion)}</p>
+      </div>
+    </div>` : '';
+  return `
+    <article class="exam-shell card">
+      <div class="exam-head">
+        <div><span class="pill pill-review">Repaso de fallos</span><span class="muted text-small">Pregunta ${reviewState.current + 1} de ${reviewState.order.length}</span></div>
+        <button type="button" class="btn subtle" id="btn-exit-review">Salir del repaso</button>
+      </div>
+      <div class="progress"><span style="width:${progress}%"></span></div>
+      <div class="question-card">
+        <div class="q-meta">
+          <span class="q-id">Pregunta #${esc(q.id)}${q.ra ? ' · ' + esc(q.ra) : ''}</span>
+          <span class="q-answered ${answered ? 'yes' : ''}">${answered ? 'Respondida' : 'Pendiente de repasar'}</span>
+        </div>
+        <h2 class="question-title">${esc(q.pregunta)}</h2>
+        <div class="options" role="group" aria-label="Opciones de respuesta">${optionsHTML}</div>
+        ${feedbackHTML}
+      </div>
+      <div class="nav-row">
+        <span class="nav-status">En este repaso: ${reviewState.correct} acierto${reviewState.correct === 1 ? '' : 's'} · ${reviewState.wrong} fallo${reviewState.wrong === 1 ? '' : 's'}</span>
+        ${answered
+          ? (isLast
+            ? '<button type="button" class="btn primary" id="btn-finish-review">Finalizar repaso</button>'
+            : '<button type="button" class="btn primary" id="btn-next-review">Siguiente pregunta →</button>')
+          : '<span class="muted text-small">Selecciona una opción para continuar</span>'}
+      </div>
+    </article>`;
+}
+
+function reviewSummaryHTML(record) {
+  const pending = store.pending.length;
+  const pct = record.total ? Math.round((record.correct / record.total) * 100) : 0;
+  return `
+    <section class="result-summary card">
+      <div class="result-head">
+        <div>
+          <span class="eyebrow">Repaso finalizado</span>
+          <h2 class="result-title">${pending === 0 ? '¡Has superado todos los fallos!' : 'Repaso completado'}</h2>
+          <p class="muted text-small">${esc(formatDate(record.date))} · ${record.total} pregunta${record.total === 1 ? '' : 's'} en este repaso</p>
+        </div>
+        <div class="score-ring" style="--pct:${pct}%"><div><strong>${record.correct}/${record.total}</strong><span>acertadas</span></div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card ok"><strong>${record.correct}</strong><span>Aciertos</span></div>
+        <div class="stat-card ko"><strong>${record.wrong}</strong><span>Fallos</span></div>
+        <div class="stat-card ${pending === 0 ? 'soft' : 'warn'}"><strong>${pending}</strong><span>Pendientes</span></div>
+        <div class="stat-card neutral"><strong>${formatNota(record.score)}</strong><span>Nota del repaso</span></div>
+      </div>
+      ${pending === 0
+        ? `<div class="banner success"><span class="banner-icon">✓</span><div><strong>¡Has superado todos los fallos!</strong><p>Ya no tienes preguntas pendientes de repaso.</p></div></div>`
+        : `<div class="banner soft"><span class="banner-icon">↻</span><div><strong>Quedan ${pending} pregunta${pending === 1 ? '' : 's'} pendiente${pending === 1 ? '' : 's'}</strong><p>Puedes repetir el repaso tantas veces como necesites hasta acertarlas todas.</p></div></div>`}
+      <div class="result-actions">
+        ${pending > 0 ? `<button type="button" class="btn primary" data-action="go-review">Repasar fallos (${pending})</button>` : ''}
+        <button type="button" class="btn secondary" data-action="new-exam">Hacer un examen</button>
+        <button type="button" class="btn subtle" data-action="go-history">Ver historial</button>
+      </div>
+    </section>`;
+}
+
+function renderReview() {
+  const view = $('#review-view');
+  if (reviewState.active) {
+    view.innerHTML = reviewActiveHTML();
+    bindReviewActive();
+    return;
+  }
+  if (reviewState.finishedRecord) {
+    view.innerHTML = `<div class="result-stack">${reviewSummaryHTML(reviewState.finishedRecord)}<section class="review-section card">${reviewListHTML(reviewState.finishedRecord, reviewState.filter)}</section></div>`;
+    bindReviewResult();
+    return;
+  }
+  view.innerHTML = reviewIntroHTML();
+  bindReviewIntro();
+}
+
+function bindReviewIntro() {
+  const startBtn = $('#btn-start-review');
+  if (startBtn) startBtn.addEventListener('click', startReviewSession);
+  const lastBtn = $('#btn-view-last-review');
+  if (lastBtn) lastBtn.addEventListener('click', () => {
+    const last = store.attempts.find(a => a.type === 'review');
+    if (!last) return;
+    reviewState.active = false;
+    reviewState.finishedRecord = last;
+    reviewState.filter = 'all';
+    renderReview();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+function bindReviewActive() {
+  const view = $('#review-view');
+  $$('.option[data-letter]', view).forEach(btn => btn.addEventListener('click', () => selectReviewAnswer(btn.dataset.letter)));
+  const nextBtn = $('#btn-next-review');
+  if (nextBtn) nextBtn.addEventListener('click', reviewNext);
+  const finishBtn = $('#btn-finish-review');
+  if (finishBtn) finishBtn.addEventListener('click', finishReviewSession);
+  const exitBtn = $('#btn-exit-review');
+  if (exitBtn) exitBtn.addEventListener('click', () => {
+    reviewState.active = false;
+    renderReview();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+function bindReviewResult() {
+  const view = $('#review-view');
+  $$('[data-filter]', view).forEach(btn => btn.addEventListener('click', () => {
+    reviewState.filter = btn.dataset.filter;
+    renderReview();
+  }));
+  const goReview = $('[data-action="go-review"]', view);
+  if (goReview) goReview.addEventListener('click', startReviewSession);
+  const newExam = $('[data-action="new-exam"]', view);
+  if (newExam) newExam.addEventListener('click', () => {
+    examState.active = false;
+    examState.resultRecord = null;
+    examState.resultFilter = 'all';
+    switchTab('exam');
+  });
+  const goHistory = $('[data-action="go-history"]', view);
+  if (goHistory) goHistory.addEventListener('click', () => switchTab('history'));
+}
+
+function startReviewSession() {
+  const pendingIndices = QUESTIONS
+    .map((q, index) => ({ q, index }))
+    .filter(item => isPending(item.q.id))
+    .map(item => item.index);
+  if (!pendingIndices.length) {
+    reviewState.active = false;
+    reviewState.finishedRecord = null;
+    switchTab('review');
+    return;
+  }
+  reviewState.active = true;
+  reviewState.order = pendingIndices;
+  reviewState.current = 0;
+  reviewState.answers = {};
+  reviewState.correct = 0;
+  reviewState.wrong = 0;
+  reviewState.initialCount = pendingIndices.length;
+  reviewState.finishedRecord = null;
+  reviewState.filter = 'all';
+  switchTab('review');
+}
+
+function selectReviewAnswer(letter) {
+  if (!reviewState.active) return;
+  const q = QUESTIONS[reviewState.order[reviewState.current]];
+  const id = String(q.id);
+  if (reviewState.answers[id]) return;
+  reviewState.answers[id] = letter;
+  if (letter === q.respuesta_correcta.letra) {
+    reviewState.correct++;
+    removePending(id);
+  } else {
+    reviewState.wrong++;
+    addPending(id);
+  }
+  persist();
+  renderReview();
+  updateHeader();
+}
+
+function reviewNext() {
+  if (!reviewState.active) return;
+  if (reviewState.current < reviewState.order.length - 1) {
+    reviewState.current++;
+    renderReview();
+  } else {
+    finishReviewSession();
+  }
+}
+
+function finishReviewSession() {
+  if (!reviewState.active) return;
+  const questionIds = reviewState.order.map(index => String(QUESTIONS[index].id));
+  const record = normalizeAttempt({
+    id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+    type: 'review',
+    date: new Date().toISOString(),
+    total: reviewState.initialCount,
+    correct: reviewState.correct,
+    wrong: reviewState.wrong,
+    unanswered: 0,
+    score: reviewState.initialCount ? round1((reviewState.correct / reviewState.initialCount) * 10) : 0,
+    pendingAfter: store.pending.length,
+    answers: { ...reviewState.answers },
+    questionIds
+  });
+  store.attempts.unshift(record);
+  persist();
+  reviewState.active = false;
+  reviewState.finishedRecord = record;
+  reviewState.filter = 'all';
+  renderReview();
+  renderHistory();
+  updateHeader();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+/* Modo estudio */
+function renderStudyList() {
+  const input = $('#study-search');
+  const list = $('#study-list');
+  const countEl = $('#study-count');
+  if (!input || !list || !countEl) return;
+  const term = fold(input.value.trim());
+  const items = QUESTIONS.filter(q => {
+    if (!term) return true;
+    const haystack = [q.pregunta, ...q.opciones.map(o => o.texto), q.explicacion].join(' ');
+    return fold(haystack).includes(term);
+  });
+  countEl.textContent = `Mostrando ${items.length} de ${TOTAL}`;
+  if (!items.length) {
+    list.innerHTML = '<div class="empty-soft">No hay preguntas que coincidan con tu búsqueda.</div>';
+    return;
+  }
+  list.innerHTML = items.map(q => {
+    const options = q.opciones.map(opt => {
+      const isCorrect = opt.letra === q.respuesta_correcta.letra;
+      return `
+        <li class="study-opt ${isCorrect ? 'correct' : ''}">
+          <span class="letter sm">${esc(opt.letra)}</span>
+          <span class="option-text">${esc(opt.texto)}</span>
+          ${isCorrect ? '<span class="tag tag-ok">Correcta</span>' : ''}
+        </li>`;
+    }).join('');
+    return `
+      <article class="study-card card-soft">
+        <span class="q-id">Pregunta #${esc(q.id)}${q.ra ? ' · ' + esc(q.ra) : ''}</span>
+        <h3 class="study-question">${esc(q.pregunta)}</h3>
+        <ul class="study-options">${options}</ul>
+        <div class="explanation"><span class="exp-label">${esc(EXP_LABEL)}</span><p>${esc(q.explicacion)}</p></div>
+      </article>`;
+  }).join('');
+}
+
+/* Historial y progreso */
+function attemptRowHTML(attempt) {
+  const typeLabel = attempt.type === 'review' ? 'Repaso' : 'Examen';
+  const title = attempt.type === 'review' ? 'Repaso de fallos' : 'Examen completo';
+  const meta = [
+    `<span class="meta-chip">Nota <strong>${formatNota(attempt.score)}/10</strong></span>`,
+    `<span class="meta-chip">✓ ${attempt.correct} aciertos</span>`,
+    `<span class="meta-chip">✗ ${attempt.wrong} errores</span>`
+  ];
+  if (attempt.type === 'exam' && attempt.unanswered > 0) {
+    meta.push(`<span class="meta-chip">– ${attempt.unanswered} sin responder</span>`);
+  }
+  if (attempt.type === 'review') {
+    meta.push(`<span class="meta-chip">Pendientes: ${attempt.pendingAfter}</span>`);
+  }
+  return `
+    <div class="history-row">
+      <span class="history-type ${attempt.type}">${typeLabel}</span>
+      <div class="history-main">
+        <div class="history-title-line">
+          <strong>${title}</strong>
+          <span class="history-date">${esc(formatDate(attempt.date))}</span>
+        </div>
+        <div class="history-meta">${meta.join('')}</div>
+      </div>
+      <button type="button" class="btn subtle" data-view-attempt="${esc(attempt.id)}">Ver revisión</button>
+    </div>`;
+}
+
+function renderHistory() {
+  const view = $('#history-view');
+  if (!view) return;
+  const exams = store.attempts.filter(a => a.type === 'exam');
+  const reviewAttempts = store.attempts.filter(a => a.type === 'review');
+  const scores = exams.map(a => Number(a.score) || 0);
+  const best = scores.length ? Math.max(...scores) : null;
+  const average = scores.length ? round1(scores.reduce((sum, value) => sum + value, 0) / scores.length) : null;
+  const chartAttempts = exams.slice(0, 12).reverse();
+  const barsHTML = chartAttempts.length
+    ? chartAttempts.map((attempt, index) => {
+        const height = Math.max(8, Math.min(100, Math.round((Number(attempt.score) || 0) * 10)));
+        return `<div class="bar-col" title="${esc(formatDate(attempt.date))} · Nota ${formatNota(attempt.score)}/10">
+          <span class="bar-value">${formatNota(attempt.score)}</span>
+          <div class="bar" style="height:${height}%"></div>
+        </div>`;
+      }).join('')
+    : '<div class="empty-soft" style="width:100%">Aún no has realizado ningún examen completo.</div>';
+  const filtered = store.attempts.filter(a => historyFilter === 'all' || a.type === historyFilter);
+  const countAll = store.attempts.length;
+  const filterButtons = [
+    ['all', 'Todos', countAll],
+    ['exam', 'Exámenes', exams.length],
+    ['review', 'Repasos', reviewAttempts.length]
+  ].map(([key, label, count]) =>
+    `<button type="button" class="filter-chip ${historyFilter === key ? 'active' : ''}" data-history-filter="${key}">${label} <span>${count}</span></button>`
+  ).join('');
+  view.innerHTML = `
+    <div class="history-stack">
+      <section class="progress-card card">
+        <span class="eyebrow">Tu progreso</span>
+        <h2>Historial de estudio</h2>
+        <div class="stats-grid">
+          <div class="stat-card soft"><strong>${exams.length}</strong><span>Exámenes</span></div>
+          <div class="stat-card neutral"><strong>${best === null ? '—' : formatNota(best)}</strong><span>Mejor nota</span></div>
+          <div class="stat-card neutral"><strong>${average === null ? '—' : formatNota(average)}</strong><span>Nota media</span></div>
+          <div class="stat-card ok"><strong>${reviewAttempts.length}</strong><span>Repasos</span></div>
+        </div>
+        <div class="chart-wrap">
+          <span class="chart-title">Evolución de tus últimos exámenes</span>
+          <div class="bars">${barsHTML}</div>
+        </div>
+      </section>
+      <section class="history-card card">
+        <div class="history-head">
+          <div><span class="eyebrow">Intentos guardados</span><h3>Resultados anteriores</h3></div>
+          <div class="filter-group" role="group" aria-label="Filtrar historial">${filterButtons}</div>
+        </div>
+        ${filtered.length
+          ? `<div class="history-list">${filtered.map(attemptRowHTML).join('')}</div>`
+          : '<div class="empty-soft">Todavía no hay resultados guardados. Realiza un examen o un repaso para verlos aquí.</div>'}
+      </section>
+    </div>`;
+  $$('[data-history-filter]', view).forEach(btn => btn.addEventListener('click', () => {
+    historyFilter = btn.dataset.historyFilter;
+    renderHistory();
+  }));
+  $$('[data-view-attempt]', view).forEach(btn => btn.addEventListener('click', () => viewAttempt(btn.dataset.viewAttempt)));
+}
+
+function viewAttempt(attemptId) {
+  const attempt = store.attempts.find(a => String(a.id) === String(attemptId));
+  if (!attempt) return;
+  if (attempt.type === 'review') {
+    reviewState.active = false;
+    reviewState.finishedRecord = attempt;
+    reviewState.filter = 'all';
+    switchTab('review');
+  } else {
+    examState.active = false;
+    examState.resultRecord = attempt;
+    examState.resultFilter = 'all';
+    switchTab('exam');
+  }
+}
+
+/* Navegación y arranque */
+function switchTab(tab) {
+  $$('.tab-btn').forEach(btn => {
+    const active = btn.dataset.tab === tab;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  $$('.panel').forEach(panel => panel.classList.toggle('active', panel.id === 'tab-' + tab));
+  if (tab === 'exam') renderExam();
+  else if (tab === 'review') renderReview();
+  else if (tab === 'study') renderStudyList();
+  else if (tab === 'history') renderHistory();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function init() {
+  $$('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    if (tab === 'exam' && !examState.active) {
+      examState.resultRecord = null;
+      examState.resultFilter = 'all';
+    }
+    if (tab === 'review' && !reviewState.active) {
+      reviewState.finishedRecord = null;
+      reviewState.filter = 'all';
+    }
+    switchTab(tab);
+  }));
+  const studySearch = $('#study-search');
+  if (studySearch) studySearch.addEventListener('input', renderStudyList);
+  updateHeader();
+  renderExam();
+  renderReview();
+  renderStudyList();
+  renderHistory();
+}
+init();
+</script>
+</body>
+</html>
