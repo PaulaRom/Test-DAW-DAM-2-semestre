@@ -1,47 +1,49 @@
-# 📚 TEST DAW / DAM · 2.º SEMESTRE
+<div align="center">
 
-### Tu espacio de práctica para preparar los exámenes
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:FFC8DD,50:CDB4DB,100:BDE0FE&height=200&section=header&text=TEST_DAW_DAM&fontSize=48&fontColor=5E4B6E" width="100%"/>
 
-Bienvenido/a a esta colección de tests interactivos para estudiantes de **Desarrollo de Aplicaciones Web (DAW)** y **Desarrollo de Aplicaciones Multiplataforma (DAM)**.
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1000&color=B586B8&center=true&vCenter=true&width=500&lines=Study+%C2%B7+Practice+%C2%B7+Improve+%F0%9F%93%9A;Simulacros+del+2.%C2%BA+semestre+%F0%9F%92%BB;Built+while+learning+%E2%9C%A8" alt="Study, Practice, Improve"/>
 
-Un espacio para practicar, repasar conceptos y poner a prueba tus conocimientos antes de los exámenes.
+### 💻 [Entra y practica conmigo](https://paularom.github.io/Test-DAW-DAM-2-semestre/)
 
----
+</div>
 
-## 📝 Asignaturas
+## 🌸 Sobre el proyecto
 
-| Asignatura | Acceso |
-|---|---|
-| ☕ Programación B | [Realizar test](programacion-b/) |
-| 🗄️ Bases de Datos B | [Realizar test](bases-de-datos-b/) |
-| 🌐 Lenguaje de Marcas | [Realizar test](lenguaje-de-marcas/) |
-| 💼 IPE II | [Realizar test](ipe-ii/) |
-| 🌱 Sostenibilidad | [Realizar test](sostenibilidad/) |
-| 🧩 Entornos de Desarrollo | [Realizar test](entornos-de-desarrollo/) |
+Una pequeña plataforma de simulacros que he creado para practicar lo que estudio en DAW y preparar los exámenes del segundo semestre. Está organizada por módulos y pensada para aprender haciendo.
 
----
+## 🗂️ Módulos
 
-## ✨ ¿Qué ofrece esta colección?
+<div align="center">
 
-- Preguntas tipo test con cuatro posibles respuestas.
-- Corrección automática al responder.
-- Explicaciones didácticas para comprender las respuestas.
-- Recuento de aciertos, errores y porcentaje de resultados.
-- Modo estudio para repasar todas las preguntas.
-- Buscador para localizar preguntas concretas.
-- Posibilidad de repetir los tests y mezclar las preguntas.
+| 💻 Programación B | 🗄️ Bases de Datos B | 🏷️ Lenguaje de Marcas |
+|:---:|:---:|:---:|
+| Lógica y programación | SQL y gestión de datos | HTML, XML y tecnologías web |
 
-## 💻 Cómo utilizarlo
+| 💼 IPE II | 🌱 Sostenibilidad | 🛠️ Entornos de Desarrollo |
+|:---:|:---:|:---:|
+| Empleabilidad | ODS y sostenibilidad | Herramientas y metodologías |
 
-1. Selecciona la asignatura que quieras practicar.
-2. Realiza el test y responde a las preguntas.
-3. Comprueba tus resultados y revisa las explicaciones.
-4. Repite el test tantas veces como quieras.
+</div>
 
-Los tests funcionan directamente desde el navegador, sin necesidad de instalar programas.
+## ✨ Qué puedes hacer
 
----
+- ✅ Tests de cuatro opciones con una única respuesta correcta
+- ⚡ Corrección automática y resultados al finalizar
+- 🔍 Revisar respuestas y explicaciones
+- 🔁 Estudiar y repasar las preguntas falladas
+- 📈 Seguir tus aciertos, errores, historial y progreso
 
-## 🎯 Nuestro objetivo
+## 🧰 Hecho con
 
-Practicar, afianzar conocimientos y llegar a los
+<div align="center">
+
+![HTML5](https://img.shields.io/badge/HTML5-FFD6BA?style=for-the-badge&logo=html5&logoColor=333333)
+![CSS](https://img.shields.io/badge/CSS-CDB4DB?style=for-the-badge&logo=css&logoColor=333333)
+![JavaScript](https://img.shields.io/badge/JavaScript-FDFFB6?style=for-the-badge&logo=javascript&logoColor=333333)
+
+Funciona directamente en el navegador, sin instalar nada 🌐
+
+*Un proyecto que crece con cada tema estudiado y cada línea de código* 💜
+
+</div>
