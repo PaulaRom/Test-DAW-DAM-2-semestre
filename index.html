@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programación B · Test interactivo de estudio</title>
+<style>
+  :root {
+    --bg: #f3f6fa;
+    --card: #ffffff;
+    --ink: #0f1c2e;
+    --muted: #607490;
+    --line: #dde5ed;
+    --primary: #2bb5cc;
+    --primary-dark: #1b8da1;
+    --green: #10b981;
+    --green-bg: #ecfdf5;
+    --green-ink: #065f46;
+    --red: #ef4444;
+    --red-bg: #fef2f2;
+    --red-ink: #991b1b;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  header {
+    background: linear-gradient(135deg, #2bb5cc 0%, #1b8da1 100%);
+    color: #fff;
+    padding: 2rem 1.25rem 2.5rem;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  header h1 { margin: 0 0 .35rem; font-size: clamp(1.5rem, 3vw, 2.1rem); letter-spacing: -.02em; }
+  header p { margin: .25rem 0 0; opacity: .9; }
+  main { padding: 1.5rem 1.25rem 3rem; }
+  .tabs {
+    display: flex;
+    gap: .5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+  .tab-btn {
+    border: 2px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    padding: .65rem 1rem;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: .92rem;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    border-color: var(--primary);
+    background: #e0f6fa;
+    color: #127f92;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 6px 22px rgba(15, 28, 46, .06);
+    padding: 1.35rem;
+  }
+  .scoreboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: .75rem;
+    margin-bottom: 1rem;
+  }
+  .score-card {
+    background: #f8fbfe;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: .75rem .9rem;
+    text-align: center;
+  }
+  .score-card strong { display: block; font-size: 1.35rem; }
+  .score-card span { font-size: .74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .score-card.ok strong { color: #059669; }
+  .score-card.ko strong { color: #dc2626; }
+  .score-card.pending strong { color: #b45309; }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    flex-wrap: wrap;
+    margin-bottom: .9rem;
+  }
+  .toolbar-right { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: .65rem 1rem;
+    font-weight: 700;
+    font-size: .9rem;
+    cursor: pointer;
+    background: var(--primary);
+    color: #fff;
+    transition: .15s;
+  }
+  .btn:hover:not(:disabled) { background: var(--primary-dark); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.secondary {
+    background: #fff;
+    color: var(--primary-dark);
+    border: 2px solid var(--primary);
+  }
+  .btn.secondary:hover:not(:disabled) { background: #e0f6fa; }
+  .chk { display: flex; align-items: center; gap: .4rem; font-size: .88rem; color: var(--muted); font-weight: 600; cursor: pointer; }
+  .progress {
+    height: 8px;
+    background: #e7eef6;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+  .progress > div {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #2bb5cc, #1b8da1);
+    border-radius: 99px;
+    transition: width .3s;
+  }
+  .q-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+    margin-bottom: .65rem;
+  }
+  .badge {
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #127f92;
+    background: #e0f6fa;
+    border-radius: 99px;
+    padding: .22rem .6rem;
+  }
+  .q-id { color: var(--muted); font-size: .78rem; font-weight: 600; }
+  .question {
+    font-size: 1.08rem;
+    font-weight: 800;
+    margin: 0 0 1rem;
+    line-height: 1.55;
+  }
+  .options { display: flex; flex-direction: column; gap: .55rem; }
+  .option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    text-align: left;
+    padding: .85rem .95rem;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: .94rem;
+    cursor: pointer;
+    transition: .12s;
+  }
+  .option:hover:not(:disabled) { border-color: var(--primary); background: #f2fbfd; }
+  .option:disabled { cursor: default; }
+  .option .letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #e9f1f7;
+    color: #536985;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .76rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .option .otext { flex: 1; }
+  .option.correct {
+    border-color: var(--green);
+    background: var(--green-bg);
+    color: var(--green-ink);
+    font-weight: 700;
+  }
+  .option.correct .letter { background: var(--green); color: #fff; }
+  .option.wrong {
+    border-color: var(--red);
+    background: var(--red-bg);
+    color: var(--red-ink);
+    font-weight: 700;
+  }
+  .option.wrong .letter { background: var(--red); color: #fff; }
+  .option.dimmed { opacity: .45; }
+  .feedback {
+    margin-top: 1rem;
+    border-radius: 12px;
+    padding: .9rem 1rem;
+    border-left: 4px solid var(--primary);
+    background: #f8fbff;
+    font-size: .9rem;
+  }
+  .feedback.ok { background: var(--green-bg); border-left-color: var(--green); color: var(--green-ink); }
+  .feedback.ko { background: var(--red-bg); border-left-color: var(--red); color: var(--red-ink); }
+  .feedback p { margin: .25rem 0 0; }
+  .feedback .exp-title { font-weight: 800; color: var(--ink); margin-top: .55rem; }
+  .exp-note { color: var(--muted); font-size: .78rem; margin-top: .35rem; }
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    margin-top: 1.15rem;
+    flex-wrap: wrap;
+  }
+  .nav-row .pos { color: var(--muted); font-size: .82rem; font-weight: 600; }
+  .study-toolbar { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+  .search {
+    flex: 1;
+    min-width: 220px;
+    padding: .7rem .9rem;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    font: inherit;
+    font-size: .92rem;
+    background: #fff;
+  }
+  .search:focus { outline: none; border-color: var(--primary); }
+  .study-count { color: var(--muted); font-size: .85rem; font-weight: 600; }
+  .study-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1.1rem 1.2rem;
+    margin-bottom: .85rem;
+    box-shadow: 0 2px 10px rgba(15, 28, 46, .03);
+  }
+  .study-card h3 {
+    margin: 0 0 .65rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .study-card h3 .num {
+    display: inline-block;
+    min-width: 2.1rem;
+    color: var(--primary-dark);
+    font-weight: 900;
+  }
+  .study-options { list-style: none; padding: 0; margin: 0 0 .7rem; display: grid; gap: .35rem; }
+  .study-options li {
+    display: flex;
+    gap: .55rem;
+    align-items: flex-start;
+    font-size: .9rem;
+    padding: .45rem .6rem;
+    border-radius: 8px;
+    background: #f8fbfe;
+    border: 1px solid transparent;
+  }
+  .study-options li.correct {
+    background: var(--green-bg);
+    border-color: #a7f3d0;
+    color: var(--green-ink);
+    font-weight: 700;
+  }
+  .study-options .let {
+    font-weight: 800;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .study-options li.correct .let { color: var(--green-ink); }
+  .study-exp {
+    font-size: .86rem;
+    background: #f8fbff;
+    border-left: 3px solid var(--primary);
+    border-radius: 0 8px 8px 0;
+    padding: .55rem .75rem;
+    color: #334155;
+  }
+  .study-exp strong { color: var(--ink); }
+  footer { color: var(--muted); font-size: .8rem; text-align: center; padding: 1rem 1.25rem 2rem; }
+  @media (max-width: 640px) {
+    main { padding: 1rem .75rem 2rem; }
+    .card { padding: 1rem; }
+    .q-top { align-items: flex-start; flex-direction: column; }
+  }
+  @media print {
+    header { background: #fff; color: #000; padding: .5rem 0; }
+    .tabs, .toolbar, .nav-row, .study-toolbar, .progress { display: none !important; }
+    .panel { display: block !important; }
+    .card, .study-card { box-shadow: none; break-inside: avoid; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Programación B</h1>
+    <p>Test interactivo y modo estudio · 50 preguntas</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab-btn active" data-tab="test" role="tab" aria-selected="true">🎯 Test interactivo</button>
+    <button class="tab-btn" data-tab="study" role="tab" aria-selected="false">📚 Modo estudio (50 preguntas)</button>
+  </div>
+
+  <section id="tab-test" class="panel active">
+    <div class="scoreboard" aria-live="polite">
+      <div class="score-card ok"><strong id="score-ok">0</strong><span>Aciertos</span></div>
+      <div class="score-card ko"><strong id="score-ko">0</strong><span>Errores</span></div>
+      <div class="score-card pending"><strong id="score-pending">50</strong><span>Pendientes</span></div>
+      <div class="score-card"><strong id="score-pct">—</strong><span>% Acierto</span></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <label class="chk"><input type="checkbox" id="shuffle"> Orden aleatorio</label>
+        <div class="toolbar-right">
+          <button class="btn secondary" id="btn-reset">↺ Reiniciar test</button>
+        </div>
+      </div>
+      <div class="progress"><div id="progress-bar"></div></div>
+
+      <div id="question-area">
+        <div class="q-top">
+          <span class="badge" id="q-position">Pregunta 1 / 50</span>
+          <span class="q-id" id="q-id"></span>
+        </div>
+        <p class="question" id="q-text"></p>
+        <div class="options" id="options"></div>
+        <div id="feedback" class="feedback" style="display:none"></div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn secondary" id="btn-prev">← Anterior</button>
+        <span class="pos" id="answered-count">0 respondidas</span>
+        <button class="btn" id="btn-next">Siguiente →</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-study" class="panel">
+    <div class="study-toolbar">
+      <input class="search" id="search" type="search" placeholder="Buscar por enunciado u opción…" aria-label="Buscar preguntas">
+      <span class="study-count" id="study-count">Mostrando 50 de 50</span>
+    </div>
+    <div id="study-list"></div>
+  </section>
+</main>
+
+<footer>
+  Programación B · 50 preguntas para estudiar
+</footer>
+
+<script>
+const QUESTIONS = [{"id": 1, "pregunta": "RA7 - ¿Qué concepto permite reutilizar funcionalidad sin herencia directa?", "opciones": [{"letra": "A", "texto": "Composición"}, {"letra": "B", "texto": "Encapsulación"}, {"letra": "C", "texto": "Iteración"}, {"letra": "D", "texto": "Sobrecarga"}], "respuesta_correcta": {"letra": "A", "texto": "Composición"}, "explicacion": "La composición permite reutilizar funcionalidad incluyendo objetos de otras clases como parte de un objeto, sin necesitar una relación de herencia directa.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 2, "pregunta": "RA8 - ¿Qué identificador distingue de forma única a un objeto en una BDOO?", "opciones": [{"letra": "A", "texto": "OID"}, {"letra": "B", "texto": "Índice"}, {"letra": "C", "texto": "ID externo"}, {"letra": "D", "texto": "Clave primaria"}], "respuesta_correcta": {"letra": "A", "texto": "OID"}, "explicacion": "En una base de datos orientada a objetos, el OID (Object Identifier) es el identificador único que distingue a cada objeto.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 3, "pregunta": "RA6 - ¿Qué método permite conocer la longitud de una cadena en Java?", "opciones": [{"letra": "A", "texto": "size"}, {"letra": "B", "texto": "count"}, {"letra": "C", "texto": "getLength"}, {"letra": "D", "texto": "length"}], "respuesta_correcta": {"letra": "D", "texto": "length"}, "explicacion": "En Java, el método length() de la clase String devuelve el número de caracteres de la cadena.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 4, "pregunta": "RA6 - ¿Qué índice corresponde al último elemento de un array de tamaño 20?", "opciones": [{"letra": "A", "texto": "21"}, {"letra": "B", "texto": "19"}, {"letra": "C", "texto": "20"}, {"letra": "D", "texto": "18"}], "respuesta_correcta": {"letra": "B", "texto": "19"}, "explicacion": "Un array de tamaño 20 tiene índices desde 0 hasta 19; por tanto, el último índice es 19.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 5, "pregunta": "RA9 - ¿Qué elemento es imprescindible para conectarse a una base de datos?", "opciones": [{"letra": "A", "texto": "El IDE"}, {"letra": "B", "texto": "El ResultSet"}, {"letra": "C", "texto": "Solo el nombre de la tabla"}, {"letra": "D", "texto": "URL de conexión"}], "respuesta_correcta": {"letra": "D", "texto": "URL de conexión"}, "explicacion": "Para establecer una conexión JDBC se necesita una URL de conexión, que indica el motor, el servidor y la base de datos.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 6, "pregunta": "RA7 - ¿Qué tipo de método no puede tener implementación?", "opciones": [{"letra": "A", "texto": "abstract"}, {"letra": "B", "texto": "private"}, {"letra": "C", "texto": "final"}, {"letra": "D", "texto": "static"}], "respuesta_correcta": {"letra": "A", "texto": "abstract"}, "explicacion": "Un método abstracto se declara con la palabra reservada abstract y no tiene implementación; las subclases concretas deben implementarlo.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 7, "pregunta": "RA7 - ¿Qué palabra reservada se utiliza para heredar de una clase?", "opciones": [{"letra": "A", "texto": "implements"}, {"letra": "B", "texto": "instanceof"}, {"letra": "C", "texto": "extends"}, {"letra": "D", "texto": "inherits"}], "respuesta_correcta": {"letra": "C", "texto": "extends"}, "explicacion": "La palabra reservada extends se utiliza en Java para heredar de una clase.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 8, "pregunta": "RA8 - ¿Qué característica es propia de una base de datos orientada a objetos?", "opciones": [{"letra": "A", "texto": "No permite herencia"}, {"letra": "B", "texto": "Solo guarda datos primitivos"}, {"letra": "C", "texto": "Almacena objetos con identidad propia"}, {"letra": "D", "texto": "Usa exclusivamente tablas"}], "respuesta_correcta": {"letra": "C", "texto": "Almacena objetos con identidad propia"}, "explicacion": "Las bases de datos orientadas a objetos almacenan objetos completos con identidad propia, no solo valores primitivos.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 9, "pregunta": "RA6 - ¿Qué estructura garantiza un comportamiento FIFO?", "opciones": [{"letra": "A", "texto": "Map"}, {"letra": "B", "texto": "Stack"}, {"letra": "C", "texto": "Queue"}, {"letra": "D", "texto": "Set"}], "respuesta_correcta": {"letra": "C", "texto": "Queue"}, "explicacion": "Queue (cola) garantiza un comportamiento FIFO: el primer elemento que entra es el primero que sale.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 10, "pregunta": "RA4 - ¿Cuál es la función principal del método main?", "opciones": [{"letra": "A", "texto": "Inicializa los atributos de la clase"}, {"letra": "B", "texto": "Es el punto de entrada del programa"}, {"letra": "C", "texto": "Crea objetos automáticamente"}, {"letra": "D", "texto": "Ejecuta pruebas unitarias"}], "respuesta_correcta": {"letra": "B", "texto": "Es el punto de entrada del programa"}, "explicacion": "El método main es el punto de entrada desde el que comienza la ejecución de un programa Java.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 11, "pregunta": "RA8 - ¿Qué permite la herencia en bases de datos orientadas a objetos?", "opciones": [{"letra": "A", "texto": "Evitar identificadores únicos"}, {"letra": "B", "texto": "Duplicar tablas automáticamente"}, {"letra": "C", "texto": "Reutilizar estructuras y comportamiento"}, {"letra": "D", "texto": "Eliminar relaciones"}], "respuesta_correcta": {"letra": "C", "texto": "Reutilizar estructuras y comportamiento"}, "explicacion": "La herencia en BDOO permite reutilizar la estructura (atributos) y el comportamiento (métodos) de clases existentes.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 12, "pregunta": "RA8 - ¿Qué ventaja aporta una BDOO frente a una relacional clásica?", "opciones": [{"letra": "A", "texto": "Representación directa de objetos"}, {"letra": "B", "texto": "Mayor velocidad en todas las consultas"}, {"letra": "C", "texto": "Eliminación de consultas"}, {"letra": "D", "texto": "Menor uso de memoria siempre"}], "respuesta_correcta": {"letra": "A", "texto": "Representación directa de objetos"}, "explicacion": "Una BDOO ofrece representación directa de objetos, evitando tener que traducir manualmente objetos a tablas relacionales.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 13, "pregunta": "RA4 - ¿Qué instrucción es necesaria para crear un objeto en Java?", "opciones": [{"letra": "A", "texto": "instanceof"}, {"letra": "B", "texto": "this"}, {"letra": "C", "texto": "static"}, {"letra": "D", "texto": "new"}], "respuesta_correcta": {"letra": "D", "texto": "new"}, "explicacion": "La palabra reservada new se utiliza para crear (instanciar) un objeto en Java.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 14, "pregunta": "RA9 - ¿Qué excepción está asociada a errores de acceso a bases de datos?", "opciones": [{"letra": "A", "texto": "SQLException"}, {"letra": "B", "texto": "NullPointerException"}, {"letra": "C", "texto": "IOException"}, {"letra": "D", "texto": "ClassNotFoundException"}], "respuesta_correcta": {"letra": "A", "texto": "SQLException"}, "explicacion": "SQLException es la excepción de Java asociada a errores producidos al acceder o manipular una base de datos mediante JDBC.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 15, "pregunta": "RA9 - ¿Qué tipo de base de datos organiza la información en tablas?", "opciones": [{"letra": "A", "texto": "Orientada a objetos"}, {"letra": "B", "texto": "Relacional"}, {"letra": "C", "texto": "Documental"}, {"letra": "D", "texto": "Grafo"}], "respuesta_correcta": {"letra": "B", "texto": "Relacional"}, "explicacion": "El modelo relacional organiza la información en tablas formadas por filas y columnas.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 16, "pregunta": "RA7 - ¿Qué sucede si se intenta instanciar una clase abstracta?", "opciones": [{"letra": "A", "texto": "Se ignora la instrucción"}, {"letra": "B", "texto": "Se crea un objeto vacío"}, {"letra": "C", "texto": "Error de compilación"}, {"letra": "D", "texto": "Error en tiempo de ejecución"}], "respuesta_correcta": {"letra": "C", "texto": "Error de compilación"}, "explicacion": "No se puede instanciar una clase abstracta con new; intentarlo produce un error de compilación.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 17, "pregunta": "RA4 - ¿Qué significa sobrecargar un método?", "opciones": [{"letra": "A", "texto": "Cambiar el tipo de retorno"}, {"letra": "B", "texto": "Eliminar un método existente"}, {"letra": "C", "texto": "Reescribir un método heredado"}, {"letra": "D", "texto": "Definir varios métodos con el mismo nombre y distintos parámetros"}], "respuesta_correcta": {"letra": "D", "texto": "Definir varios métodos con el mismo nombre y distintos parámetros"}, "explicacion": "Sobrecargar un método consiste en definir varios métodos con el mismo nombre pero con una lista de parámetros distinta.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 18, "pregunta": "RA9 - ¿Qué método se utiliza para crear una sentencia SQL?", "opciones": [{"letra": "A", "texto": "executeQuery"}, {"letra": "B", "texto": "openConnection"}, {"letra": "C", "texto": "getResult"}, {"letra": "D", "texto": "createStatement"}], "respuesta_correcta": {"letra": "D", "texto": "createStatement"}, "explicacion": "El método createStatement() de Connection crea un objeto Statement que permite ejecutar sentencias SQL.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 19, "pregunta": "RA7 - ¿Qué palabra reservada impide que un método sea sobrescrito?", "opciones": [{"letra": "A", "texto": "abstract"}, {"letra": "B", "texto": "static"}, {"letra": "C", "texto": "final"}, {"letra": "D", "texto": "private"}], "respuesta_correcta": {"letra": "C", "texto": "final"}, "explicacion": "La palabra reservada final impide que un método sea sobrescrito por una subclase.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 20, "pregunta": "RA4 - ¿Qué concepto permite reutilizar código entre clases relacionadas?", "opciones": [{"letra": "A", "texto": "Herencia"}, {"letra": "B", "texto": "Encapsulación"}, {"letra": "C", "texto": "Sobrecarga"}, {"letra": "D", "texto": "Iteración"}], "respuesta_correcta": {"letra": "A", "texto": "Herencia"}, "explicacion": "La herencia permite reutilizar código y comportamiento entre clases relacionadas mediante una relación padre-hijo.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 21, "pregunta": "RA7 - ¿Qué se necesita para sobrescribir correctamente un método?", "opciones": [{"letra": "A", "texto": "Mayor visibilidad obligatoria"}, {"letra": "B", "texto": "Mismo nombre y parámetros"}, {"letra": "C", "texto": "Distinto tipo de retorno"}, {"letra": "D", "texto": "Uso de static"}], "respuesta_correcta": {"letra": "B", "texto": "Mismo nombre y parámetros"}, "explicacion": "Para sobrescribir un método correctamente debe conservar el mismo nombre y la misma lista de parámetros que el método de la clase padre.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 22, "pregunta": "RA6 - ¿Qué colección no permite elementos duplicados?", "opciones": [{"letra": "A", "texto": "Set"}, {"letra": "B", "texto": "Queue"}, {"letra": "C", "texto": "ArrayList"}, {"letra": "D", "texto": "List"}], "respuesta_correcta": {"letra": "A", "texto": "Set"}, "explicacion": "Set es una colección que no permite elementos duplicados.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 23, "pregunta": "RA6 - ¿Qué interfaz permite recorrer una colección elemento a elemento?", "opciones": [{"letra": "A", "texto": "Scanner"}, {"letra": "B", "texto": "IterableMap"}, {"letra": "C", "texto": "Iterator"}, {"letra": "D", "texto": "Comparable"}], "respuesta_correcta": {"letra": "C", "texto": "Iterator"}, "explicacion": "Iterator es la interfaz que permite recorrer una colección elemento a elemento.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 24, "pregunta": "RA6 - ¿Qué método comprueba si una colección está vacía?", "opciones": [{"letra": "A", "texto": "clear"}, {"letra": "B", "texto": "isNull"}, {"letra": "C", "texto": "sizeZero"}, {"letra": "D", "texto": "isEmpty"}], "respuesta_correcta": {"letra": "D", "texto": "isEmpty"}, "explicacion": "El método isEmpty() comprueba si una colección no contiene ningún elemento.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 25, "pregunta": "RA4 - ¿Qué elemento agrupa atributos y métodos relacionados en Java?", "opciones": [{"letra": "A", "texto": "Clase"}, {"letra": "B", "texto": "Interfaz gráfica"}, {"letra": "C", "texto": "Paquete"}, {"letra": "D", "texto": "Biblioteca"}], "respuesta_correcta": {"letra": "A", "texto": "Clase"}, "explicacion": "Una clase en Java agrupa atributos (estado) y métodos (comportamiento) relacionados.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 26, "pregunta": "RA9 - ¿Qué objeto contiene los resultados de una consulta SQL?", "opciones": [{"letra": "A", "texto": "Query"}, {"letra": "B", "texto": "Connection"}, {"letra": "C", "texto": "Statement"}, {"letra": "D", "texto": "ResultSet"}], "respuesta_correcta": {"letra": "D", "texto": "ResultSet"}, "explicacion": "ResultSet representa el conjunto de resultados obtenidos al ejecutar una consulta SQL.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 27, "pregunta": "RA8 - ¿Qué acción mantiene la coherencia entre objetos almacenados?", "opciones": [{"letra": "A", "texto": "Gestión de persistencia"}, {"letra": "B", "texto": "Depuración"}, {"letra": "C", "texto": "Compilación"}, {"letra": "D", "texto": "Serialización manual obligatoria"}], "respuesta_correcta": {"letra": "A", "texto": "Gestión de persistencia"}, "explicacion": "La gestión de persistencia se encarga de mantener la coherencia entre los objetos en memoria y los objetos almacenados de forma permanente.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 28, "pregunta": "RA9 - ¿Qué clase se utiliza para gestionar la conexión a una base de datos en JDBC?", "opciones": [{"letra": "A", "texto": "DriverManagerResult"}, {"letra": "B", "texto": "Statement"}, {"letra": "C", "texto": "ResultSet"}, {"letra": "D", "texto": "Connection"}], "respuesta_correcta": {"letra": "D", "texto": "Connection"}, "explicacion": "La clase Connection de JDBC representa y gestiona la conexión con la base de datos.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 29, "pregunta": "RA4 - ¿Qué palabra reservada indica que un método pertenece a la clase y no al objeto?", "opciones": [{"letra": "A", "texto": "super"}, {"letra": "B", "texto": "this"}, {"letra": "C", "texto": "final"}, {"letra": "D", "texto": "static"}], "respuesta_correcta": {"letra": "D", "texto": "static"}, "explicacion": "La palabra reservada static indica que un miembro pertenece a la clase en sí, no a cada objeto concreto.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 30, "pregunta": "RA8 - ¿Qué modelo combina características relacionales y orientadas a objetos?", "opciones": [{"letra": "A", "texto": "Documental"}, {"letra": "B", "texto": "Clave-valor"}, {"letra": "C", "texto": "Relacional puro"}, {"letra": "D", "texto": "Objeto-relacional"}], "respuesta_correcta": {"letra": "D", "texto": "Objeto-relacional"}, "explicacion": "El modelo objeto-relacional combina características del modelo relacional clásico con capacidades orientadas a objetos.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 31, "pregunta": "RA4 - ¿Qué ocurre si una clase no define ningún constructor explícitamente?", "opciones": [{"letra": "A", "texto": "Java crea un constructor por defecto"}, {"letra": "B", "texto": "Se produce un error de compilación"}, {"letra": "C", "texto": "La clase no se puede instanciar"}, {"letra": "D", "texto": "Los atributos no se inicializan"}], "respuesta_correcta": {"letra": "A", "texto": "Java crea un constructor por defecto"}, "explicacion": "Si una clase no declara ningún constructor, Java genera automáticamente un constructor por defecto sin parámetros.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 32, "pregunta": "RA8 - ¿Qué tipo de datos puede almacenar una BDOO?", "opciones": [{"letra": "A", "texto": "Objetos complejos"}, {"letra": "B", "texto": "Solo números y textos"}, {"letra": "C", "texto": "Solo registros planos"}, {"letra": "D", "texto": "Únicamente arrays"}], "respuesta_correcta": {"letra": "A", "texto": "Objetos complejos"}, "explicacion": "Una BDOO puede almacenar objetos complejos, incluyendo sus atributos y relaciones, no solo tipos simples.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 33, "pregunta": "RA7 - ¿Qué permite el polimorfismo en Java?", "opciones": [{"letra": "A", "texto": "Acceder a métodos privados"}, {"letra": "B", "texto": "Crear múltiples constructores"}, {"letra": "C", "texto": "Usar una referencia de tipo padre para objetos hijo"}, {"letra": "D", "texto": "Evitar la herencia"}], "respuesta_correcta": {"letra": "C", "texto": "Usar una referencia de tipo padre para objetos hijo"}, "explicacion": "El polimorfismo permite usar una referencia de una clase padre o interfaz para apuntar a objetos de clases hijas.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 34, "pregunta": "RA8 - ¿Qué sistema gestiona el almacenamiento de objetos persistentes?", "opciones": [{"letra": "A", "texto": "SGBDOO"}, {"letra": "B", "texto": "SGBD relacional"}, {"letra": "C", "texto": "Sistema de archivos"}, {"letra": "D", "texto": "IDE"}], "respuesta_correcta": {"letra": "A", "texto": "SGBDOO"}, "explicacion": "SGBDOO significa Sistema Gestor de Bases de Datos Orientadas a Objetos y se encarga de almacenar y gestionar objetos persistentes.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 35, "pregunta": "RA8 - ¿Qué propiedad permite que un objeto mantenga su estado entre ejecuciones?", "opciones": [{"letra": "A", "texto": "Polimorfismo"}, {"letra": "B", "texto": "Herencia"}, {"letra": "C", "texto": "Persistencia"}, {"letra": "D", "texto": "Encapsulación"}], "respuesta_correcta": {"letra": "C", "texto": "Persistencia"}, "explicacion": "La persistencia permite que el estado de un objeto se conserve entre distintas ejecuciones del programa.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 36, "pregunta": "RA8 - ¿Qué lenguaje se utiliza para consultar bases de datos orientadas a objetos?", "opciones": [{"letra": "A", "texto": "PLSQL"}, {"letra": "B", "texto": "OQL"}, {"letra": "C", "texto": "SQL"}, {"letra": "D", "texto": "XQuery"}], "respuesta_correcta": {"letra": "B", "texto": "OQL"}, "explicacion": "OQL (Object Query Language) es el lenguaje de consultas utilizado en bases de datos orientadas a objetos.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 37, "pregunta": "RA7 - ¿Qué característica define a una clase abstracta?", "opciones": [{"letra": "A", "texto": "No puede heredarse"}, {"letra": "B", "texto": "No puede instanciarse directamente"}, {"letra": "C", "texto": "No puede tener atributos"}, {"letra": "D", "texto": "No puede tener métodos"}], "respuesta_correcta": {"letra": "B", "texto": "No puede instanciarse directamente"}, "explicacion": "Una clase abstracta no puede instanciarse directamente; está pensada para ser heredada por clases concretas.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 38, "pregunta": "RA6 - ¿Qué método permite dividir una cadena en partes según un separador?", "opciones": [{"letra": "A", "texto": "trim"}, {"letra": "B", "texto": "split"}, {"letra": "C", "texto": "replace"}, {"letra": "D", "texto": "substring"}], "respuesta_correcta": {"letra": "B", "texto": "split"}, "explicacion": "El método split() de String divide una cadena en partes utilizando un separador indicado.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 39, "pregunta": "RA9 - ¿Qué método cierra correctamente una conexión JDBC?", "opciones": [{"letra": "A", "texto": "end"}, {"letra": "B", "texto": "close"}, {"letra": "C", "texto": "finish"}, {"letra": "D", "texto": "stop"}], "respuesta_correcta": {"letra": "B", "texto": "close"}, "explicacion": "En JDBC, el método close() libera los recursos y cierra correctamente una conexión a la base de datos.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 40, "pregunta": "RA7 - ¿Qué anotación indica que un método sobrescribe otro de la clase padre?", "opciones": [{"letra": "A", "texto": "@Overload"}, {"letra": "B", "texto": "@Inherited"}, {"letra": "C", "texto": "@Super"}, {"letra": "D", "texto": "@Override"}], "respuesta_correcta": {"letra": "D", "texto": "@Override"}, "explicacion": "La anotación @Override indica al compilador que un método sobrescribe un método heredado de la clase padre o de una interfaz.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 41, "pregunta": "RA6 - ¿Qué método elimina los espacios al inicio y final de una cadena?", "opciones": [{"letra": "A", "texto": "split"}, {"letra": "B", "texto": "remove"}, {"letra": "C", "texto": "clean"}, {"letra": "D", "texto": "trim"}], "respuesta_correcta": {"letra": "D", "texto": "trim"}, "explicacion": "El método trim() de String elimina los espacios en blanco al principio y al final de la cadena.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 42, "pregunta": "RA9 - ¿Qué método avanza al siguiente registro del ResultSet?", "opciones": [{"letra": "A", "texto": "getNext"}, {"letra": "B", "texto": "next"}, {"letra": "C", "texto": "hasNext"}, {"letra": "D", "texto": "move"}], "respuesta_correcta": {"letra": "B", "texto": "next"}, "explicacion": "El método next() de ResultSet desplaza el cursor al siguiente registro del conjunto de resultados.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 43, "pregunta": "RA9 - ¿Qué garantiza la integridad de los datos en una base de datos?", "opciones": [{"letra": "A", "texto": "Variables locales"}, {"letra": "B", "texto": "Interfaces gráficas"}, {"letra": "C", "texto": "Comentarios SQL"}, {"letra": "D", "texto": "Restricciones y claves"}], "respuesta_correcta": {"letra": "D", "texto": "Restricciones y claves"}, "explicacion": "Las restricciones y claves (como PRIMARY KEY, FOREIGN KEY o UNIQUE) garantizan la integridad de los datos.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 44, "pregunta": "RA4 - ¿Qué característica define correctamente a un constructor en Java?", "opciones": [{"letra": "A", "texto": "Tiene el mismo nombre que la clase"}, {"letra": "B", "texto": "Devuelve siempre un valor"}, {"letra": "C", "texto": "Se declara con la palabra static"}, {"letra": "D", "texto": "Puede heredarse sin redefinirse"}], "respuesta_correcta": {"letra": "A", "texto": "Tiene el mismo nombre que la clase"}, "explicacion": "Un constructor en Java tiene el mismo nombre que la clase y carece de tipo de retorno.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 45, "pregunta": "RA6 - ¿Qué método permite obtener todas las claves de un HashMap?", "opciones": [{"letra": "A", "texto": "values"}, {"letra": "B", "texto": "keys"}, {"letra": "C", "texto": "getKeys"}, {"letra": "D", "texto": "keySet"}], "respuesta_correcta": {"letra": "D", "texto": "keySet"}, "explicacion": "El método keySet() de un HashMap devuelve un conjunto (Set) con todas las claves del mapa.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 46, "pregunta": "RA9 - ¿Qué operación SQL se utiliza para recuperar datos?", "opciones": [{"letra": "A", "texto": "INSERT"}, {"letra": "B", "texto": "SELECT"}, {"letra": "C", "texto": "UPDATE"}, {"letra": "D", "texto": "DELETE"}], "respuesta_correcta": {"letra": "B", "texto": "SELECT"}, "explicacion": "La sentencia SELECT es la operación SQL que permite recuperar o consultar datos.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 47, "pregunta": "RA4 - ¿Para qué se utiliza el modificador public en una clase o método?", "opciones": [{"letra": "A", "texto": "Permite acceso solo a clases hijas"}, {"letra": "B", "texto": "Permite el acceso desde cualquier paquete"}, {"letra": "C", "texto": "Restringe el acceso a la propia clase"}, {"letra": "D", "texto": "Evita la creación de objetos"}], "respuesta_correcta": {"letra": "B", "texto": "Permite el acceso desde cualquier paquete"}, "explicacion": "El modificador public permite que una clase o método sea accesible desde cualquier paquete.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 48, "pregunta": "RA6 - ¿Qué estructura almacena pares clave-valor?", "opciones": [{"letra": "A", "texto": "Map"}, {"letra": "B", "texto": "Array"}, {"letra": "C", "texto": "Set"}, {"letra": "D", "texto": "List"}], "respuesta_correcta": {"letra": "A", "texto": "Map"}, "explicacion": "Map es la estructura de datos que almacena asociaciones de pares clave-valor.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 49, "pregunta": "RA4 - ¿Qué modificador impide el acceso a un atributo desde otras clases?", "opciones": [{"letra": "A", "texto": "protected"}, {"letra": "B", "texto": "public"}, {"letra": "C", "texto": "private"}, {"letra": "D", "texto": "static"}], "respuesta_correcta": {"letra": "C", "texto": "private"}, "explicacion": "El modificador private restringe el acceso a un atributo o método únicamente a la propia clase.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}, {"id": 50, "pregunta": "RA7 - ¿Qué relación existe cuando una clase extiende a otra?", "opciones": [{"letra": "A", "texto": "Herencia"}, {"letra": "B", "texto": "Dependencia"}, {"letra": "C", "texto": "Agregación"}, {"letra": "D", "texto": "Composición"}], "respuesta_correcta": {"letra": "A", "texto": "Herencia"}, "explicacion": "Cuando una clase extiende a otra se establece una relación de herencia entre la clase hija y la clase padre.", "tipo_explicacion": "didáctica propia", "explicacion_oficial": null, "verificada": true}];
+
+const state = {
+  order: QUESTIONS.map((_, i) => i),
+  current: 0,
+  answers: {}, // id -> selected letter
+  shuffled: false
+};
+
+const $ = (sel) => document.querySelector(sel);
+
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function currentQuestion() {
+  return QUESTIONS[state.order[state.current]];
+}
+
+function scoreCounts() {
+  const total = QUESTIONS.length;
+  const answered = Object.keys(state.answers).length;
+  let ok = 0;
+  for (const q of QUESTIONS) {
+    const sel = state.answers[q.id];
+    if (sel && sel === q.respuesta_correcta.letra) ok++;
+  }
+  const ko = answered - ok;
+  const pct = answered ? Math.round((ok / answered) * 100) : null;
+  return { total, answered, ok, ko, pending: total - answered, pct };
+}
+
+function updateScoreboard() {
+  const s = scoreCounts();
+  $('#score-ok').textContent = s.ok;
+  $('#score-ko').textContent = s.ko;
+  $('#score-pending').textContent = s.pending;
+  $('#score-pct').textContent = s.pct === null ? '—' : s.pct + '%';
+  $('#progress-bar').style.width = ((s.answered / s.total) * 100) + '%';
+  $('#answered-count').textContent = s.answered + ' respondidas · ' + s.pending + ' pendientes';
+}
+
+function renderQuestion() {
+  const q = currentQuestion();
+  const selected = state.answers[q.id];
+  $('#q-position').textContent = `Pregunta ${state.current + 1} / ${QUESTIONS.length}`;
+  $('#q-id').textContent = `Pregunta #${q.id}`;
+  $('#q-text').textContent = q.pregunta;
+
+  const optionsEl = $('#options');
+  optionsEl.innerHTML = '';
+  for (const opt of q.opciones) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'option';
+    btn.dataset.letter = opt.letra;
+
+    const letter = document.createElement('span');
+    letter.className = 'letter';
+    letter.textContent = opt.letra;
+    const text = document.createElement('span');
+    text.className = 'otext';
+    text.textContent = opt.texto;
+    btn.appendChild(letter);
+    btn.appendChild(text);
+
+    if (selected) {
+      btn.disabled = true;
+      if (opt.letra === q.respuesta_correcta.letra) {
+        btn.classList.add('correct');
+      } else if (opt.letra === selected) {
+        btn.classList.add('wrong');
+      } else {
+        btn.classList.add('dimmed');
+      }
+    } else {
+      btn.addEventListener('click', () => {
+        if (state.answers[q.id]) return;
+        state.answers[q.id] = opt.letra;
+        renderQuestion();
+        updateScoreboard();
+        updateNavButtons();
+      });
+    }
+    optionsEl.appendChild(btn);
+  }
+
+  const feedbackEl = $('#feedback');
+  if (selected) {
+    const isOk = selected === q.respuesta_correcta.letra;
+    feedbackEl.style.display = 'block';
+    feedbackEl.className = 'feedback ' + (isOk ? 'ok' : 'ko');
+    feedbackEl.innerHTML = '';
+    const head = document.createElement('div');
+    head.innerHTML = isOk
+      ? '✅ <strong>¡Correcto!</strong>'
+      : `❌ <strong>Incorrecto.</strong> La respuesta correcta es <strong>${q.respuesta_correcta.letra}) ${escapeHtml(q.respuesta_correcta.texto)}</strong>.`;
+    feedbackEl.appendChild(head);
+    const expTitle = document.createElement('p');
+    expTitle.className = 'exp-title';
+    expTitle.textContent = 'Explicación didáctica propia';
+    const exp = document.createElement('p');
+    exp.textContent = q.explicacion;
+    const expNote = document.createElement('p');
+    expNote.className = 'exp-note';
+    expNote.textContent = 'El simulador no proporciona una explicación oficial; esta explicación es didáctica y de elaboración propia.';
+    feedbackEl.appendChild(expTitle);
+    feedbackEl.appendChild(exp);
+    feedbackEl.appendChild(expNote);
+  } else {
+    feedbackEl.style.display = 'none';
+    feedbackEl.innerHTML = '';
+    feedbackEl.className = 'feedback';
+  }
+
+  updateScoreboard();
+  updateNavButtons();
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function updateNavButtons() {
+  $('#btn-prev').disabled = state.current === 0;
+  $('#btn-next').disabled = state.current === QUESTIONS.length - 1;
+}
+
+function startTest() {
+  state.shuffled = $('#shuffle').checked;
+  const base = QUESTIONS.map((_, i) => i);
+  state.order = state.shuffled ? shuffleArray(base) : base;
+  state.current = 0;
+  state.answers = {};
+  renderQuestion();
+  updateScoreboard();
+}
+
+$('#btn-prev').addEventListener('click', () => {
+  if (state.current > 0) {
+    state.current--;
+    renderQuestion();
+  }
+});
+
+$('#btn-next').addEventListener('click', () => {
+  if (state.current < QUESTIONS.length - 1) {
+    state.current++;
+    renderQuestion();
+  }
+});
+
+$('#btn-reset').addEventListener('click', startTest);
+$('#shuffle').addEventListener('change', startTest);
+
+// Modo estudio
+function renderStudy(filterText = '') {
+  const term = filterText.trim().toLowerCase();
+  const list = $('#study-list');
+  list.innerHTML = '';
+  let shown = 0;
+  for (const q of QUESTIONS) {
+    const haystack = [q.pregunta, ...q.opciones.map(o => o.texto), q.explicacion].join(' ').toLowerCase();
+    if (term && !haystack.includes(term)) continue;
+    shown++;
+    const card = document.createElement('article');
+    card.className = 'study-card';
+
+    const h3 = document.createElement('h3');
+    const num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = '#' + q.id;
+    h3.appendChild(num);
+    h3.appendChild(document.createTextNode(q.pregunta));
+    card.appendChild(h3);
+
+    const ul = document.createElement('ul');
+    ul.className = 'study-options';
+    for (const o of q.opciones) {
+      const li = document.createElement('li');
+      const isCorrect = o.letra === q.respuesta_correcta.letra;
+      if (isCorrect) li.className = 'correct';
+      const letSpan = document.createElement('span');
+      letSpan.className = 'let';
+      letSpan.textContent = o.letra + ')';
+      const txt = document.createElement('span');
+      txt.textContent = o.texto + (isCorrect ? '  ✓' : '');
+      li.appendChild(letSpan);
+      li.appendChild(txt);
+      ul.appendChild(li);
+    }
+    card.appendChild(ul);
+
+    const exp = document.createElement('div');
+    exp.className = 'study-exp';
+    const strong = document.createElement('strong');
+    strong.textContent = 'Explicación didáctica propia: ';
+    exp.appendChild(strong);
+    exp.appendChild(document.createTextNode(q.explicacion));
+    const expNote = document.createElement('div');
+    expNote.className = 'exp-note';
+    expNote.textContent = 'El simulador no proporciona una explicación oficial; esta explicación es didáctica y de elaboración propia.';
+    exp.appendChild(expNote);
+    card.appendChild(exp);
+
+    list.appendChild(card);
+  }
+  $('#study-count').textContent = `Mostrando ${shown} de ${QUESTIONS.length}`;
+}
+
+$('#search').addEventListener('input', (e) => renderStudy(e.target.value));
+
+// Pestañas
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+startTest();
+renderStudy();
+</script>
+</body>
+</html>
