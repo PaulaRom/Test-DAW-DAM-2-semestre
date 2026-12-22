@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#45A99A">
+<title>Bases de Datos B · Simulador de estudio</title>
+<style>
+:root {
+  --accent: #45A99A;
+  --accent-dark: #247A6E;
+  --accent-soft: #E7F7F2;
+  --accent-softer: #F5FCFA;
+  --accent-2: #BFE6DC;
+  --paper: #FBF9F5;
+  --surface: #FFFFFF;
+  --ink: #2D2A32;
+  --muted: #706B78;
+  --line: rgba(45, 42, 50, 0.10);
+  --success: #2F8F6B;
+  --success-soft: #EAF8F1;
+  --success-line: #9BD4BD;
+  --danger: #C25563;
+  --danger-soft: #FDEEF0;
+  --danger-line: #E7A4AD;
+  --skip: #8B8594;
+  --skip-soft: #F3F1F5;
+  --warn: #A96E2F;
+  --warn-soft: #FCF3E5;
+  --radius: 22px;
+  --shadow: 0 12px 34px rgba(45, 42, 50, 0.07);
+  --shadow-soft: 0 4px 16px rgba(45, 42, 50, 0.05);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(1100px 560px at 88% -8%, var(--accent-soft), transparent 62%),
+    radial-gradient(820px 480px at -8% 8%, var(--accent-softer), transparent 58%),
+    var(--paper);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; }
+button:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 2px;
+}
+.wrap { width: min(1080px, 100%); margin: 0 auto; }
+.site-header {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(135deg, rgba(255,255,255,0.78), var(--accent-soft) 70%, var(--accent-softer));
+}
+.site-header::before {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  right: 6%;
+  top: -210px;
+  background: var(--accent-2);
+  opacity: 0.42;
+  pointer-events: none;
+}
+.site-header::after {
+  content: "";
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  left: -70px;
+  bottom: -120px;
+  background: var(--accent-2);
+  opacity: 0.26;
+  pointer-events: none;
+}
+.header-inner {
+  position: relative;
+  z-index: 1;
+  padding: 28px 22px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.brand-icon {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 900;
+  font-size: 1.02rem;
+  letter-spacing: 0.04em;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  box-shadow: 0 10px 22px rgba(45, 42, 50, 0.14);
+}
+.eyebrow {
+  display: block;
+  margin: 0 0 4px;
+  color: var(--accent-dark);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+h1, h2, h3, p { margin-top: 0; }
+h1 {
+  margin-bottom: 4px;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+.subtitle { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.hdr-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.mini-stat {
+  min-width: 108px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.75);
+  background: rgba(255,255,255,0.68);
+  box-shadow: 0 4px 14px rgba(45, 42, 50, 0.04);
+  backdrop-filter: blur(6px);
+}
+.mini-stat strong { display: block; color: var(--accent-dark); font-size: 1.32rem; font-weight: 900; line-height: 1.1; }
+.mini-stat span { display: block; margin-top: 2px; color: var(--muted); font-size: 0.64rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+.main { padding: 22px 18px 46px; }
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 22px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,0.82);
+  box-shadow: var(--shadow-soft);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 750;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  transition: background 0.16s, color 0.16s, box-shadow 0.16s;
+}
+.tab-btn:hover { color: var(--accent-dark); background: var(--accent-softer); }
+.tab-btn.active {
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(45,42,50,0.04);
+}
+.tab-badge {
+  min-width: 22px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-dark);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.tab-badge.zero { background: var(--skip-soft); color: var(--muted); }
+.panel { display: none; }
+.panel.active { display: block; animation: panelIn 0.22s ease; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 26px;
+}
+.card-soft {
+  background: rgba(255,255,255,0.74);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-soft);
+  padding: 18px;
+}
+.muted { color: var(--muted); }
+.text-small { font-size: 0.82rem; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.pill-review { background: var(--warn-soft); color: var(--warn); }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 19px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  font-size: 0.9rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn.primary {
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  box-shadow: 0 8px 20px rgba(45, 42, 50, 0.13);
+}
+.btn.primary:hover:not(:disabled) { filter: brightness(1.04); transform: translateY(-1px); }
+.btn.secondary { color: var(--accent-dark); background: var(--accent-soft); }
+.btn.secondary:hover:not(:disabled) { background: var(--accent-softer); border-color: var(--accent-2); }
+.btn.subtle { color: var(--ink); background: #fff; border-color: var(--line); }
+.btn.subtle:hover:not(:disabled) { background: var(--accent-softer); border-color: var(--accent-2); }
+.btn.ghost { color: var(--muted); background: transparent; }
+.btn.ghost:hover:not(:disabled) { color: var(--accent-dark); background: var(--accent-softer); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; transform: none; }
+.btn-lg { min-height: 50px; padding: 13px 24px; font-size: 0.96rem; border-radius: 15px; }
+/* Inicio / hero */
+.hero-card { display: grid; grid-template-columns: 1.55fr 0.85fr; gap: 28px; align-items: stretch; }
+.hero-copy h2 { font-size: clamp(1.4rem, 2.6vw, 1.95rem); line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 12px; }
+.lead { color: var(--muted); font-size: 0.98rem; line-height: 1.7; margin-bottom: 22px; max-width: 58ch; }
+.hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.check-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--accent-softer);
+  cursor: pointer;
+  min-height: 50px;
+}
+.check-card input { width: 18px; height: 18px; accent-color: var(--accent-dark); }
+.check-card strong { display: block; font-size: 0.84rem; }
+.check-card small { display: block; color: var(--muted); font-size: 0.72rem; }
+.hero-side { display: grid; gap: 10px; align-content: center; }
+.info-tile {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--accent-softer);
+  border: 1px solid var(--line);
+}
+.info-tile:nth-child(2) { background: #fff; }
+.info-tile:nth-child(3) { background: var(--warn-soft); }
+.info-num { font-size: 1.55rem; font-weight: 900; color: var(--accent-dark); line-height: 1; }
+.info-tile:nth-child(3) .info-num { color: var(--warn); }
+.info-tile span:last-child { color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+.last-attempt {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.last-attempt p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+.feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+.feature-card { padding: 18px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,0.68); box-shadow: var(--shadow-soft); }
+.feature-card h3 { font-size: 0.94rem; margin: 0 0 5px; }
+.feature-card p { margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.55; }
+.feature-dot { display: inline-flex; width: 30px; height: 30px; border-radius: 10px; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent-dark); font-weight: 900; font-size: 0.8rem; margin-bottom: 10px; }
+
+/* Examen */
+.exam-shell { padding: 24px; }
+.exam-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.exam-head > div { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.progress { height: 8px; border-radius: 999px; background: var(--accent-soft); overflow: hidden; margin: 0 0 20px; }
+.progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.25s ease; }
+.question-card { padding: 4px 0 8px; }
+.q-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.q-id { color: var(--accent-dark); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.q-answered { font-size: 0.7rem; font-weight: 750; color: var(--muted); background: var(--skip-soft); padding: 4px 9px; border-radius: 999px; }
+.q-answered.yes { color: var(--success); background: var(--success-soft); }
+.question-title { font-size: clamp(1.12rem, 2vw, 1.34rem); line-height: 1.55; font-weight: 750; letter-spacing: -0.01em; margin: 0 0 20px; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 13px 15px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.option:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-softer); transform: translateY(-1px); }
+.option .letter {
+  width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent-dark);
+  font-size: 0.78rem; font-weight: 800;
+}
+.option.selected { border-color: var(--accent-dark); background: var(--accent-soft); box-shadow: 0 0 0 3px var(--accent-softer); }
+.option.selected .letter { background: var(--accent-dark); color: #fff; }
+.option.correct { border-color: var(--success-line); background: var(--success-soft); color: #1F5F49; }
+.option.correct .letter { background: var(--success); color: #fff; }
+.option.wrong { border-color: var(--danger-line); background: var(--danger-soft); color: #8B2F3B; }
+.option.wrong .letter { background: var(--danger); color: #fff; }
+.option.dimmed { opacity: 0.56; }
+.option:disabled { cursor: default; }
+.option-text { flex: 1; min-width: 0; }
+.opt-tag { flex-shrink: 0; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,0.65); }
+.option.correct .opt-tag { color: var(--success); }
+.option.wrong .opt-tag { color: var(--danger); }
+.nav-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+.nav-status { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+.dots-wrap { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+.dots-wrap summary { cursor: pointer; color: var(--muted); font-size: 0.78rem; font-weight: 700; user-select: none; }
+.dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; max-height: 190px; overflow-y: auto; padding: 2px; }
+.dot {
+  width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line);
+  background: #fff; color: var(--muted); font-size: 0.74rem; font-weight: 750; cursor: pointer;
+}
+.dot:hover { border-color: var(--accent); color: var(--accent-dark); }
+.dot.answered { background: var(--accent-soft); border-color: var(--accent-2); color: var(--accent-dark); }
+.dot.current { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+
+/* Resultados y revisión */
+.result-stack { display: flex; flex-direction: column; gap: 18px; }
+.result-summary { padding: 26px; }
+.result-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; flex-wrap: wrap; margin-bottom: 20px; }
+.result-title { font-size: clamp(1.35rem, 2.5vw, 1.85rem); line-height: 1.2; margin: 0 0 5px; letter-spacing: -0.02em; }
+.score-ring {
+  --pct: 0%;
+  width: 116px; height: 116px; flex-shrink: 0; border-radius: 50%;
+  background: conic-gradient(var(--accent-dark) var(--pct), var(--accent-soft) 0);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 18px rgba(45,42,50,0.08);
+}
+.score-ring > div { width: 88px; height: 88px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 0 0 1px var(--line); text-align: center; }
+.score-ring strong { font-size: 1.45rem; line-height: 1; font-weight: 900; color: var(--ink); }
+.score-ring span { margin-top: 4px; color: var(--muted); font-size: 0.64rem; font-weight: 700; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.stat-card { padding: 14px 16px; border-radius: 16px; background: var(--skip-soft); display: flex; flex-direction: column; gap: 2px; }
+.stat-card strong { font-size: 1.45rem; font-weight: 900; line-height: 1.1; color: var(--ink); }
+.stat-card span { font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+.stat-card.ok { background: var(--success-soft); } .stat-card.ok strong { color: var(--success); }
+.stat-card.ko { background: var(--danger-soft); } .stat-card.ko strong { color: var(--danger); }
+.stat-card.soft { background: var(--accent-soft); } .stat-card.soft strong { color: var(--accent-dark); }
+.stat-card.warn { background: var(--warn-soft); } .stat-card.warn strong { color: var(--warn); }
+.stat-card.neutral { background: #fff; border: 1px solid var(--line); }
+.banner { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 16px; margin-bottom: 18px; }
+.banner.success { background: var(--success-soft); border: 1px solid var(--success-line); }
+.banner.soft { background: var(--accent-softer); border: 1px solid var(--line); }
+.banner-icon { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--success); color: #fff; font-weight: 900; font-size: 0.85rem; }
+.banner.soft .banner-icon { background: var(--accent-dark); }
+.banner strong { display: block; font-size: 0.9rem; margin-bottom: 2px; }
+.banner p { margin: 0; color: var(--muted); font-size: 0.8rem; }
+.banner.success strong { color: #1F5F49; }
+.result-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.review-section { padding: 24px; }
+.review-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.review-toolbar h3 { margin: 0; font-size: 1.2rem; letter-spacing: -0.01em; }
+.filter-group { display: flex; gap: 7px; flex-wrap: wrap; }
+.filter-chip {
+  border: 1px solid var(--line); background: #fff; color: var(--muted);
+  border-radius: 999px; padding: 7px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px;
+}
+.filter-chip span { font-size: 0.68rem; opacity: 0.75; }
+.filter-chip:hover { border-color: var(--accent-2); color: var(--accent-dark); }
+.filter-chip.active { background: var(--accent-soft); border-color: var(--accent-2); color: var(--accent-dark); }
+.review-list { display: flex; flex-direction: column; gap: 14px; }
+.review-item { padding: 20px; }
+.review-item.is-correct { border-left: 4px solid var(--success); }
+.review-item.is-wrong { border-left: 4px solid var(--danger); }
+.review-item.is-skipped { border-left: 4px solid var(--skip); }
+.review-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.status-pill { font-size: 0.68rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; }
+.status-pill.ok { background: var(--success-soft); color: var(--success); }
+.status-pill.ko { background: var(--danger-soft); color: var(--danger); }
+.status-pill.skip { background: var(--skip-soft); color: var(--skip); }
+.review-question { font-size: 1rem; line-height: 1.55; margin: 0 0 14px; font-weight: 700; }
+.review-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.review-opt { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; font-size: 0.9rem; line-height: 1.4; }
+.review-opt .letter { width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--skip-soft); color: var(--muted); font-size: 0.72rem; font-weight: 800; }
+.review-opt.correct-answer { background: var(--success-soft); border-color: var(--success-line); color: #1F5F49; }
+.review-opt.correct-answer .letter { background: var(--success); color: #fff; }
+.review-opt.selected-wrong { background: var(--danger-soft); border-color: var(--danger-line); color: #8B2F3B; }
+.review-opt.selected-wrong .letter { background: var(--danger); color: #fff; }
+.review-opt.selected-correct { box-shadow: inset 0 0 0 1px var(--success); }
+.tags { margin-left: auto; display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+.tag { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; white-space: nowrap; }
+.tag-ok { background: rgba(255,255,255,0.72); color: var(--success); }
+.tag-ko { background: rgba(255,255,255,0.72); color: var(--danger); }
+.explanation { border-left: 3px solid var(--accent-2); padding: 9px 12px; background: var(--accent-softer); border-radius: 0 10px 10px 0; }
+.exp-label { display: block; margin-bottom: 3px; color: var(--accent-dark); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+.explanation p { margin: 0; font-size: 0.84rem; color: var(--muted); line-height: 1.6; }
+.feedback { margin-top: 16px; padding: 14px 16px; border-radius: 14px; }
+.feedback.ok { background: var(--success-soft); border: 1px solid var(--success-line); }
+.feedback.ko { background: var(--danger-soft); border: 1px solid var(--danger-line); }
+.feedback-title { font-weight: 800; font-size: 0.9rem; margin-bottom: 6px; }
+.feedback.ok .feedback-title { color: #1F5F49; }
+.feedback.ko .feedback-title { color: #8B2F3B; }
+.feedback-correct { margin: 0 0 10px; font-size: 0.86rem; color: var(--ink); }
+.feedback .explanation { background: rgba(255,255,255,0.55); border-left-color: var(--accent); }
+/* Repaso de fallos */
+.review-intro { padding: 26px; }
+.review-intro-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; flex-wrap: wrap; margin-bottom: 20px; }
+.review-intro h2 { margin: 0 0 8px; font-size: clamp(1.35rem, 2.5vw, 1.85rem); line-height: 1.2; letter-spacing: -0.02em; }
+.review-intro p { margin: 0; color: var(--muted); font-size: 0.93rem; line-height: 1.65; max-width: 62ch; }
+.pending-box { border-top: 1px solid var(--line); padding-top: 16px; }
+.pending-box h3 { font-size: 0.9rem; margin: 0 0 10px; }
+.pending-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; max-height: 230px; overflow-y: auto; padding-right: 4px; }
+.pending-list li { display: flex; gap: 10px; align-items: baseline; padding: 9px 11px; border-radius: 11px; background: var(--accent-softer); font-size: 0.83rem; line-height: 1.45; }
+.pending-list .q-id { flex-shrink: 0; }
+.success-card { padding: 28px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; background: linear-gradient(135deg, #fff, var(--success-soft)); border-color: var(--success-line); }
+.success-icon { width: 62px; height: 62px; flex-shrink: 0; border-radius: 50%; background: var(--success); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; font-weight: 900; box-shadow: 0 8px 18px rgba(47,143,107,0.25); }
+.success-card h2 { margin: 0 0 5px; font-size: clamp(1.35rem, 2.5vw, 1.8rem); letter-spacing: -0.02em; line-height: 1.2; }
+.success-card p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+.empty-soft { text-align: center; padding: 24px 16px; border-radius: 16px; background: var(--skip-soft); color: var(--muted); font-size: 0.88rem; }
+
+/* Modo estudio */
+.study-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; padding: 14px 16px; background: rgba(255,255,255,0.78); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-soft); }
+.search {
+  flex: 1; min-width: 230px; min-height: 44px; padding: 10px 14px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: 0.9rem;
+}
+.search::placeholder { color: #9a95a3; }
+.search:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-softer); }
+.study-count { color: var(--muted); font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+#study-list { display: flex; flex-direction: column; gap: 14px; }
+.study-card { padding: 20px; }
+.study-question { font-size: 0.98rem; line-height: 1.55; margin: 4px 0 12px; font-weight: 700; }
+.study-options { list-style: none; padding: 0; margin: 0 0 13px; display: flex; flex-direction: column; gap: 6px; }
+.study-opt { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 0.85rem; line-height: 1.4; }
+.study-opt .letter.sm { width: 24px; height: 24px; font-size: 0.68rem; }
+.study-opt.correct { background: var(--success-soft); border-color: var(--success-line); color: #1F5F49; }
+.study-opt.correct .letter.sm { background: var(--success); color: #fff; }
+.study-opt .tag { margin-left: auto; }
+
+/* Historial */
+.history-stack { display: flex; flex-direction: column; gap: 18px; }
+.progress-card { padding: 26px; }
+.progress-card h2 { margin: 0 0 16px; font-size: clamp(1.35rem, 2.5vw, 1.8rem); letter-spacing: -0.02em; }
+.chart-wrap { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.chart-title { display: block; margin-bottom: 8px; color: var(--muted); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.bars { display: flex; align-items: flex-end; gap: 8px; height: 132px; padding: 6px 2px 0; overflow-x: auto; }
+.bar-col { flex: 1 0 22px; max-width: 60px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; }
+.bar { width: 100%; min-height: 8px; border-radius: 9px 9px 4px 4px; background: linear-gradient(180deg, var(--accent), var(--accent-2)); }
+.bar-value { color: var(--muted); font-size: 0.64rem; font-weight: 700; }
+.history-card { padding: 24px; }
+.history-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.history-head h3 { margin: 0; font-size: 1.2rem; }
+.history-list { display: flex; flex-direction: column; gap: 10px; }
+.history-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; flex-wrap: wrap; }
+.history-type { flex-shrink: 0; padding: 5px 9px; border-radius: 9px; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+.history-type.exam { background: var(--accent-soft); color: var(--accent-dark); }
+.history-type.review { background: var(--warn-soft); color: var(--warn); }
+.history-main { flex: 1; min-width: 210px; }
+.history-title-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.history-title-line strong { font-size: 0.9rem; }
+.history-date { color: var(--muted); font-size: 0.74rem; }
+.history-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+.meta-chip { padding: 3px 8px; border-radius: 999px; background: var(--skip-soft); color: var(--muted); font-size: 0.7rem; font-weight: 600; }
+.meta-chip strong { color: var(--ink); }
+
+/* Modal */
+.modal-root { display: none; position: fixed; inset: 0; z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+.modal-root.open { display: flex; }
+.modal-backdrop { position: absolute; inset: 0; background: rgba(35, 30, 45, 0.38); backdrop-filter: blur(4px); }
+.modal-card { position: relative; width: min(440px, 100%); background: #fff; border-radius: 22px; padding: 26px; box-shadow: 0 22px 60px rgba(35,30,45,0.22); border: 1px solid var(--line); animation: panelIn 0.18s ease; }
+.modal-card h2 { margin: 0 0 8px; font-size: 1.25rem; letter-spacing: -0.01em; }
+.modal-card p { margin: 0 0 20px; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
+footer { padding: 0 18px 32px; text-align: center; color: var(--muted); font-size: 0.76rem; }
+footer span { display: inline-block; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,0.62); border: 1px solid var(--line); }
+
+@media (max-width: 820px) {
+  .hero-card { grid-template-columns: 1fr; gap: 18px; }
+  .hero-side { grid-template-columns: repeat(3, 1fr); }
+  .info-tile { flex-direction: column; gap: 2px; align-items: flex-start; }
+  .feature-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 620px) {
+  .header-inner { padding: 22px 16px 20px; align-items: flex-start; }
+  .brand { align-items: flex-start; gap: 12px; }
+  .brand-icon { width: 48px; height: 48px; border-radius: 15px; font-size: 0.9rem; }
+  .hdr-stats { width: 100%; }
+  .mini-stat { flex: 1; min-width: 0; }
+  .main { padding: 16px 12px 38px; }
+  .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 16px; margin-bottom: 16px; overflow: visible; }
+  .tab-btn { width: 100%; padding: 9px 8px; font-size: 0.8rem; gap: 6px; }
+  .card, .exam-shell, .result-summary, .review-section, .review-intro, .progress-card, .history-card { padding: 18px; border-radius: 19px; }
+  .card-soft, .review-item, .study-card { padding: 15px; }
+  .hero-side { grid-template-columns: 1fr; }
+  .info-tile { flex-direction: row; align-items: baseline; }
+  .hero-actions { align-items: stretch; }
+  .hero-actions .btn, .hero-actions .check-card { width: 100%; }
+  .option { padding: 12px; font-size: 0.92rem; gap: 10px; }
+  .opt-tag { display: none; }
+  .nav-row { align-items: stretch; }
+  .nav-row .btn { flex: 1; }
+  .nav-status { width: 100%; text-align: center; order: -1; }
+  .result-head { align-items: center; }
+  .score-ring { width: 100px; height: 100px; }
+  .score-ring > div { width: 76px; height: 76px; }
+  .score-ring strong { font-size: 1.25rem; }
+  .result-actions .btn { flex: 1; }
+  .review-opt { flex-wrap: wrap; }
+  .review-opt .tags { width: 100%; margin-left: 37px; justify-content: flex-start; }
+  .history-row { align-items: flex-start; }
+  .history-row .btn { width: 100%; }
+  .search { flex: 0 0 auto; min-width: 0; width: 100%; }
+  .study-toolbar { align-items: stretch; flex-direction: column; }
+  .study-count { text-align: right; }
+  .modal-card { padding: 20px; }
+  .modal-actions .btn { flex: 1; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">BD</div>
+      <div>
+        <span class="eyebrow">Simulador de estudio · Ilerna</span>
+        <h1>Bases de Datos B</h1>
+        <p class="subtitle">90 preguntas · examen, repaso de fallos y modo estudio</p>
+      </div>
+    </div>
+    <div class="hdr-stats" aria-label="Resumen de progreso">
+      <div class="mini-stat"><strong id="hdr-pending">0</strong><span>Fallos pendientes</span></div>
+      <div class="mini-stat"><strong id="hdr-exams">0</strong><span>Exámenes</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap main">
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="exam">Examen</button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="review">Repasar fallos <span class="tab-badge zero" id="pending-badge">0</span></button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="study">Modo estudio</button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="history">Historial</button>
+  </nav>
+
+  <section id="tab-exam" class="panel active" role="tabpanel">
+    <div id="exam-view"></div>
+  </section>
+
+  <section id="tab-review" class="panel" role="tabpanel">
+    <div id="review-view"></div>
+  </section>
+
+  <section id="tab-study" class="panel" role="tabpanel">
+    <div class="study-toolbar">
+      <input class="search" id="study-search" type="search" placeholder="Buscar por enunciado u opción…" aria-label="Buscar preguntas">
+      <span class="study-count" id="study-count">Mostrando 90 de 90</span>
+    </div>
+    <div id="study-list"></div>
+  </section>
+
+  <section id="tab-history" class="panel" role="tabpanel">
+    <div id="history-view"></div>
+  </section>
+</main>
+
+<footer>
+  <span>Bases de Datos B · 90 preguntas · Simulador de estudio</span>
+</footer>
+
+<div class="modal-root" id="modal-root" aria-live="polite"></div>
+
+<script>
+const SUBJECT = {"name": "Bases de Datos B", "slug": "bases_datos_b", "storageKey": "ilerna_simulador_bases_datos_b_v2", "explanationLabel": "Explicación didáctica", "badge": "BD"};
+const QUESTIONS = [{"id": 1, "pregunta": "¿Qué diferencia principal existe entre un procedimiento y una función en PL/SQL?", "opciones": [{"letra": "A", "texto": "No existe ninguna diferencia"}, {"letra": "B", "texto": "El procedimiento siempre devuelve un valor"}, {"letra": "C", "texto": "La función devuelve un valor y el procedimiento no"}, {"letra": "D", "texto": "La función no admite parámetros"}], "respuesta_correcta": {"letra": "C", "texto": "La función devuelve un valor y el procedimiento no"}, "explicacion": "Una función siempre devuelve un valor; un procedimiento realiza una acción y no devuelve un valor (aunque puede usar parámetros OUT)."}, {"id": 2, "pregunta": "¿Qué significa WHEN OTHERS dentro de un bloque EXCEPTION?", "opciones": [{"letra": "A", "texto": "Ejecuta siempre el bloque"}, {"letra": "B", "texto": "Captura únicamente errores de duplicidad"}, {"letra": "C", "texto": "Finaliza el procedimiento"}, {"letra": "D", "texto": "Captura cualquier excepción no tratada anteriormente"}], "respuesta_correcta": {"letra": "D", "texto": "Captura cualquier excepción no tratada anteriormente"}, "explicacion": "WHEN OTHERS es el manejador genérico de excepciones: captura cualquier error que no haya sido tratado por un manejador anterior."}, {"id": 3, "pregunta": "¿Cuál es una de las partes principales de un bloque PL/SQL?", "opciones": [{"letra": "A", "texto": "Configuración"}, {"letra": "B", "texto": "Traducción"}, {"letra": "C", "texto": "Optimización"}, {"letra": "D", "texto": "Declaraciones"}], "respuesta_correcta": {"letra": "D", "texto": "Declaraciones"}, "explicacion": "Un bloque PL/SQL tiene partes como DECLARE (declaraciones), BEGIN...END (ejecutable) y EXCEPTION (errores)."}, {"id": 4, "pregunta": "¿Qué sentencia cambia la población de Lugo a 100 000 sin modificar otros municipios?", "opciones": [{"letra": "A", "texto": "DELETE FROM municipios WHERE nombre = 'Lugo';"}, {"letra": "B", "texto": "UPDATE municipios SET poblacion = 100000 WHERE nombre = 'Lugo';"}, {"letra": "C", "texto": "INSERT INTO municipios (poblacion) VALUES (100000);"}, {"letra": "D", "texto": "UPDATE municipios SET poblacion = 100000;"}], "respuesta_correcta": {"letra": "B", "texto": "UPDATE municipios SET poblacion = 100000 WHERE nombre = 'Lugo';"}, "explicacion": "UPDATE ... SET ... WHERE nombre = 'Lugo' modifica solo las filas que cumplen la condición. Sin WHERE se actualizarían todos los municipios."}, {"id": 5, "pregunta": "En un trigger PL/SQL, ¿qué representa :OLD.salario al modificar el salario de un empleado?", "opciones": [{"letra": "A", "texto": "El salario anterior a la modificación"}, {"letra": "B", "texto": "El salario medio de los empleados"}, {"letra": "C", "texto": "El salario máximo permitido"}, {"letra": "D", "texto": "El salario nuevo"}], "respuesta_correcta": {"letra": "A", "texto": "El salario anterior a la modificación"}, "explicacion": ":OLD contiene los valores anteriores a la operación del trigger; :NEW contiene los valores nuevos."}, {"id": 6, "pregunta": "¿Qué instrucción se utiliza para confirmar los cambios realizados en una transacción?", "opciones": [{"letra": "A", "texto": "ROLLBACK"}, {"letra": "B", "texto": "CLOSE"}, {"letra": "C", "texto": "EXCEPTION"}, {"letra": "D", "texto": "COMMIT"}], "respuesta_correcta": {"letra": "D", "texto": "COMMIT"}, "explicacion": "COMMIT confirma la transacción y hace permanentes los cambios realizados."}, {"id": 7, "pregunta": "¿Qué estructura permite repetir un conjunto de instrucciones mientras se cumpla una condición?", "opciones": [{"letra": "A", "texto": "WHILE"}, {"letra": "B", "texto": "CASE"}, {"letra": "C", "texto": "DECLARE"}, {"letra": "D", "texto": "IF"}], "respuesta_correcta": {"letra": "A", "texto": "WHILE"}, "explicacion": "WHILE repite un conjunto de instrucciones mientras su condición sea verdadera."}, {"id": 8, "pregunta": "En la tabla municipios, queremos cambiar el nombre a Pontevedra y actualizar su población a 85000, pero únicamente en el registro cuyo ID sea 14 y cuyo nombre actual sea Lugo. ¿Qué sentencia es correcta?", "opciones": [{"letra": "A", "texto": "UPDATE municipios SET nombre = 'Pontevedra', poblacion = 85000;"}, {"letra": "B", "texto": "UPDATE municipios SET nombre = 'Pontevedra' AND poblacion = 85000 WHERE id = 14;"}, {"letra": "C", "texto": "UPDATE municipios WHERE id = 14 SET nombre = 'Pontevedra', poblacion = 85000;"}, {"letra": "D", "texto": "UPDATE municipios SET nombre = 'Pontevedra', poblacion = 85000 WHERE id = 14 AND nombre = 'Lugo';"}], "respuesta_correcta": {"letra": "D", "texto": "UPDATE municipios SET nombre = 'Pontevedra', poblacion = 85000 WHERE id = 14 AND nombre = 'Lugo';"}, "explicacion": "La sentencia correcta usa UPDATE ... SET ... WHERE con ambas condiciones unidas por AND: id = 14 y nombre = 'Lugo'."}, {"id": 9, "pregunta": "¿Qué tipo de base de datos utiliza nodos y aristas?", "opciones": [{"letra": "A", "texto": "Bases de documentos"}, {"letra": "B", "texto": "Bases columnares"}, {"letra": "C", "texto": "Bases clave-valor"}, {"letra": "D", "texto": "Bases de grafos"}], "respuesta_correcta": {"letra": "D", "texto": "Bases de grafos"}, "explicacion": "Las bases de grafos representan entidades como nodos y relaciones como aristas."}, {"id": 10, "pregunta": "¿Cuál es la finalidad principal del lenguaje DML en una base de datos?", "opciones": [{"letra": "A", "texto": "Consultar, insertar, modificar y eliminar datos"}, {"letra": "B", "texto": "Definir los permisos de los usuarios exclusivamente"}, {"letra": "C", "texto": "Crear la estructura física de la base de datos"}, {"letra": "D", "texto": "Diseñar la interfaz de acceso a la base de datos"}], "respuesta_correcta": {"letra": "A", "texto": "Consultar, insertar, modificar y eliminar datos"}, "explicacion": "DML (Data Manipulation Language) agrupa instrucciones para consultar, insertar, actualizar y eliminar datos: SELECT, INSERT, UPDATE y DELETE."}, {"id": 11, "pregunta": "¿Qué comando se utiliza para deshacer cambios en una transacción?", "opciones": [{"letra": "A", "texto": "COMMIT"}, {"letra": "B", "texto": "SAVEPOINT"}, {"letra": "C", "texto": "ROLLBACK"}, {"letra": "D", "texto": "UNDO"}], "respuesta_correcta": {"letra": "C", "texto": "ROLLBACK"}, "explicacion": "ROLLBACK deshace los cambios no confirmados de la transacción actual."}, {"id": 12, "pregunta": "En una base de datos de documentos, ¿qué puede ocurrir con la estructura de dos documentos de una misma colección?", "opciones": [{"letra": "A", "texto": "Deben almacenarse en tablas distintas"}, {"letra": "B", "texto": "Deben tener siempre los mismos campos"}, {"letra": "C", "texto": "No pueden contener campos numéricos"}, {"letra": "D", "texto": "Pueden tener estructuras diferentes"}], "respuesta_correcta": {"letra": "D", "texto": "Pueden tener estructuras diferentes"}, "explicacion": "Las bases de datos de documentos tienen esquema flexible: dos documentos de la misma colección pueden tener campos y estructuras distintos."}, {"id": 13, "pregunta": "¿Qué asegura una PRIMARY KEY en una tabla?", "opciones": [{"letra": "A", "texto": "Que los valores sean no nulos"}, {"letra": "B", "texto": "La relación entre tablas"}, {"letra": "C", "texto": "Un valor único por fila"}, {"letra": "D", "texto": "Que los datos sean indexados"}], "respuesta_correcta": {"letra": "C", "texto": "Un valor único por fila"}, "explicacion": "Una PRIMARY KEY identifica de forma única cada fila; implica valores únicos y no nulos."}, {"id": 14, "pregunta": "¿Qué tipo de integridad garantiza que cada fila de una tabla sea única y pueda identificarse sin ambigüedad?", "opciones": [{"letra": "A", "texto": "Integridad de usuario o negocio"}, {"letra": "B", "texto": "Integridad referencial"}, {"letra": "C", "texto": "Integridad de dominio"}, {"letra": "D", "texto": "Integridad de entidad"}], "respuesta_correcta": {"letra": "D", "texto": "Integridad de entidad"}, "explicacion": "La integridad de entidad exige que cada fila sea única e identificable, normalmente mediante una clave primaria."}, {"id": 15, "pregunta": "¿Qué comando permite crear una red Docker llamada my-mongo-network?", "opciones": [{"letra": "A", "texto": "docker run my-mongo-network"}, {"letra": "B", "texto": "docker network create my-mongo-network"}, {"letra": "C", "texto": "docker create my-mongo-network"}, {"letra": "D", "texto": "docker start my-mongo-network"}], "respuesta_correcta": {"letra": "B", "texto": "docker network create my-mongo-network"}, "explicacion": "El comando «docker network create my-mongo-network» crea una red de Docker con ese nombre."}, {"id": 16, "pregunta": "¿Cuál de estas opciones es un ejemplo de par clave-valor?", "opciones": [{"letra": "A", "texto": "\"nombre\": \"Ana\""}, {"letra": "B", "texto": "(\"Ana\")"}, {"letra": "C", "texto": "\"nombre\", \"Ana\""}, {"letra": "D", "texto": "nombre = nombre"}], "respuesta_correcta": {"letra": "A", "texto": "\"nombre\": \"Ana\""}, "explicacion": "Un par clave-valor asocia un nombre (clave) a un valor; en JSON se escribe \"nombre\": \"Ana\"."}, {"id": 17, "pregunta": "¿Qué es PL/SQL?", "opciones": [{"letra": "A", "texto": "Un lenguaje de programación para bases de datos"}, {"letra": "B", "texto": "Un gestor de bases de datos"}, {"letra": "C", "texto": "Un sistema operativo"}, {"letra": "D", "texto": "Un lenguaje para diseño web"}], "respuesta_correcta": {"letra": "A", "texto": "Un lenguaje de programación para bases de datos"}, "explicacion": "PL/SQL es el lenguaje procedural de Oracle que permite programar lógica dentro de la base de datos."}, {"id": 18, "pregunta": "En un documento BSON, ¿qué representa una clave?", "opciones": [{"letra": "A", "texto": "Una colección"}, {"letra": "B", "texto": "La base de datos"}, {"letra": "C", "texto": "El nombre de un campo"}, {"letra": "D", "texto": "El valor del campo"}], "respuesta_correcta": {"letra": "C", "texto": "El nombre de un campo"}, "explicacion": "En BSON, la clave es el nombre del campo y el valor es el dato asociado a ese campo."}, {"id": 19, "pregunta": "¿Qué componente de Docker se encarga de ejecutar y gestionar los contenedores?", "opciones": [{"letra": "A", "texto": "Docker Engine"}, {"letra": "B", "texto": "Docker Compose"}, {"letra": "C", "texto": "Docker CLI"}, {"letra": "D", "texto": "Mongo Express"}], "respuesta_correcta": {"letra": "A", "texto": "Docker Engine"}, "explicacion": "Docker Engine es el componente que ejecuta y gestiona los contenedores."}, {"id": 20, "pregunta": "¿Cuál comando actualiza datos en una tabla?", "opciones": [{"letra": "A", "texto": "ALTER"}, {"letra": "B", "texto": "UPDATE"}, {"letra": "C", "texto": "CHANGE"}, {"letra": "D", "texto": "MODIFY"}], "respuesta_correcta": {"letra": "B", "texto": "UPDATE"}, "explicacion": "UPDATE modifica datos existentes en una tabla."}, {"id": 21, "pregunta": "¿Qué es Docker?", "opciones": [{"letra": "A", "texto": "Una plataforma para contenedores"}, {"letra": "B", "texto": "Un lenguaje de programación"}, {"letra": "C", "texto": "Un sistema gestor de bases de datos"}, {"letra": "D", "texto": "Un tipo de base de datos"}], "respuesta_correcta": {"letra": "A", "texto": "Una plataforma para contenedores"}, "explicacion": "Docker es una plataforma para crear, distribuir y ejecutar aplicaciones mediante contenedores."}, {"id": 22, "pregunta": "¿Qué palabra se utiliza para iniciar la parte ejecutable de un bloque PL/SQL?", "opciones": [{"letra": "A", "texto": "DECLARE"}, {"letra": "B", "texto": "BEGIN"}, {"letra": "C", "texto": "EXCEPTION"}, {"letra": "D", "texto": "END"}], "respuesta_correcta": {"letra": "B", "texto": "BEGIN"}, "explicacion": "BEGIN marca el inicio de la parte ejecutable de un bloque PL/SQL."}, {"id": 23, "pregunta": "¿Qué hace un COMMIT en SQL?", "opciones": [{"letra": "A", "texto": "Cancela la transacción"}, {"letra": "B", "texto": "Deshace los cambios"}, {"letra": "C", "texto": "Guarda los cambios de la transacción"}, {"letra": "D", "texto": "Crea una copia de seguridad"}], "respuesta_correcta": {"letra": "C", "texto": "Guarda los cambios de la transacción"}, "explicacion": "COMMIT guarda y confirma los cambios realizados en la transacción."}, {"id": 24, "pregunta": "¿Qué palabra se utiliza para declarar un cursor explícito en PL/SQL?", "opciones": [{"letra": "A", "texto": "OPEN"}, {"letra": "B", "texto": "CURSOR"}, {"letra": "C", "texto": "CLOSE"}, {"letra": "D", "texto": "FETCH"}], "respuesta_correcta": {"letra": "B", "texto": "CURSOR"}, "explicacion": "La palabra CURSOR se usa para declarar un cursor explícito en PL/SQL."}, {"id": 25, "pregunta": "En MongoDB, ¿cómo se agrupan los documentos relacionados?", "opciones": [{"letra": "A", "texto": "En índices relacionales"}, {"letra": "B", "texto": "En hojas de cálculo"}, {"letra": "C", "texto": "En procedimientos"}, {"letra": "D", "texto": "En colecciones"}], "respuesta_correcta": {"letra": "D", "texto": "En colecciones"}, "explicacion": "MongoDB almacena los documentos relacionados dentro de colecciones."}, {"id": 26, "pregunta": "¿Qué propiedad ACID garantiza que una transacción se ejecuta completamente o no se ejecuta en absoluto?", "opciones": [{"letra": "A", "texto": "Aislamiento"}, {"letra": "B", "texto": "Atomicidad"}, {"letra": "C", "texto": "Durabilidad"}, {"letra": "D", "texto": "Consistencia"}], "respuesta_correcta": {"letra": "B", "texto": "Atomicidad"}, "explicacion": "La atomicidad garantiza que una transacción se ejecute completa o no se ejecute en absoluto."}, {"id": 27, "pregunta": "¿Qué permiten hacer los procedimientos en PL/SQL?", "opciones": [{"letra": "A", "texto": "Acceder a la red"}, {"letra": "B", "texto": "Crear datos sin estructura"}, {"letra": "C", "texto": "Eliminar restricciones"}, {"letra": "D", "texto": "Reutilizar código"}], "respuesta_correcta": {"letra": "D", "texto": "Reutilizar código"}, "explicacion": "Los procedimientos permiten encapsular y reutilizar código dentro de la base de datos."}, {"id": 28, "pregunta": "¿Qué comando permite vaciar una tabla eliminando todos sus registros de forma rápida y eficiente en MySQL?", "opciones": [{"letra": "A", "texto": "TRUNCATE municipios;"}, {"letra": "B", "texto": "INSERT municipios;"}, {"letra": "C", "texto": "DROP COLUMN"}, {"letra": "D", "texto": "UPDATE municipios;"}], "respuesta_correcta": {"letra": "A", "texto": "TRUNCATE municipios;"}, "explicacion": "TRUNCATE elimina todos los registros de una tabla de forma rápida; en MySQL se usa «TRUNCATE municipios;»."}, {"id": 29, "pregunta": "¿Qué permite la flexibilidad de esquemas en bases no relacionales?", "opciones": [{"letra": "A", "texto": "Duplicar índices"}, {"letra": "B", "texto": "Reducir la redundancia"}, {"letra": "C", "texto": "Modificar datos dinámicamente"}, {"letra": "D", "texto": "Eliminar estructuras"}], "respuesta_correcta": {"letra": "C", "texto": "Modificar datos dinámicamente"}, "explicacion": "La flexibilidad de esquemas permite que los datos se modifiquen dinámicamente sin ajustarse a un esquema rígido."}, {"id": 30, "pregunta": "¿Cuál es una ventaja de las bases de datos no relacionales?", "opciones": [{"letra": "A", "texto": "Requieren menos almacenamiento"}, {"letra": "B", "texto": "Son más rápidas siempre"}, {"letra": "C", "texto": "No necesitan índices"}, {"letra": "D", "texto": "Flexibilidad de esquemas"}], "respuesta_correcta": {"letra": "D", "texto": "Flexibilidad de esquemas"}, "explicacion": "Una ventaja principal de las bases NoSQL es la flexibilidad de esquemas."}, {"id": 31, "pregunta": "¿Qué instrucción confirma los cambios realizados por una transacción?", "opciones": [{"letra": "A", "texto": "ROLLBACK"}, {"letra": "B", "texto": "TRUNCATE"}, {"letra": "C", "texto": "CHECK"}, {"letra": "D", "texto": "COMMIT"}], "respuesta_correcta": {"letra": "D", "texto": "COMMIT"}, "explicacion": "COMMIT confirma los cambios de la transacción."}, {"id": 32, "pregunta": "¿Para qué sirve Docker Compose?", "opciones": [{"letra": "A", "texto": "Para diseñar tablas relacionales"}, {"letra": "B", "texto": "Para definir y ejecutar aplicaciones multicontenedor"}, {"letra": "C", "texto": "Para almacenar documentos JSON"}, {"letra": "D", "texto": "Para crear consultas SQL"}], "respuesta_correcta": {"letra": "B", "texto": "Para definir y ejecutar aplicaciones multicontenedor"}, "explicacion": "Docker Compose define y ejecuta aplicaciones formadas por varios contenedores."}, {"id": 33, "pregunta": "¿Qué sucede al ejecutar el siguiente código: IF salario > 2000 THEN DBMS_OUTPUT.PUT_LINE('Alto'); END IF;?", "opciones": [{"letra": "A", "texto": "Muestra Alto siempre"}, {"letra": "B", "texto": "Muestra Alto si el salario supera 2000"}, {"letra": "C", "texto": "Elimina el salario"}, {"letra": "D", "texto": "Declara una variable"}], "respuesta_correcta": {"letra": "B", "texto": "Muestra Alto si el salario supera 2000"}, "explicacion": "El bloque IF solo ejecuta DBMS_OUTPUT.PUT_LINE('Alto') cuando salario > 2000; por tanto, muestra Alto si el salario supera 2000."}, {"id": 34, "pregunta": "¿Qué herramienta se utiliza en el tema para ejecutar MongoDB mediante contenedores?", "opciones": [{"letra": "A", "texto": "Oracle Data Modeler"}, {"letra": "B", "texto": "phpMyAdmin"}, {"letra": "C", "texto": "SQL Developer"}, {"letra": "D", "texto": "Docker Desktop"}], "respuesta_correcta": {"letra": "D", "texto": "Docker Desktop"}, "explicacion": "Según el tema, Docker Desktop se utiliza para ejecutar MongoDB mediante contenedores."}, {"id": 35, "pregunta": "¿Qué tipo de integridad permite aplicar reglas específicas del negocio, como impedir que se inserten empleados menores de 18 años?", "opciones": [{"letra": "A", "texto": "Integridad de usuario o de negocio"}, {"letra": "B", "texto": "Integridad de dominio exclusivamente"}, {"letra": "C", "texto": "Integridad de entidad"}, {"letra": "D", "texto": "Integridad referencial"}], "respuesta_correcta": {"letra": "A", "texto": "Integridad de usuario o de negocio"}, "explicacion": "La integridad de usuario o de negocio permite aplicar reglas propias de la organización, como exigir una edad mínima."}, {"id": 36, "pregunta": "¿Qué diferencia principal existe entre un procedimiento y una función?", "opciones": [{"letra": "A", "texto": "La función devuelve un valor"}, {"letra": "B", "texto": "El procedimiento no puede recibir parámetros"}, {"letra": "C", "texto": "No existe ninguna diferencia"}, {"letra": "D", "texto": "El procedimiento siempre devuelve un valor"}], "respuesta_correcta": {"letra": "A", "texto": "La función devuelve un valor"}, "explicacion": "La diferencia clave es que una función devuelve un valor y un procedimiento no."}, {"id": 37, "pregunta": "En el código IF SQL%FOUND THEN ... END IF;, ¿qué comprueba SQL%FOUND?", "opciones": [{"letra": "A", "texto": "Si existe un error de sintaxis"}, {"letra": "B", "texto": "El número de columnas de la tabla"}, {"letra": "C", "texto": "Si el cursor está cerrado"}, {"letra": "D", "texto": "Si la consulta ha afectado o devuelto registros"}], "respuesta_correcta": {"letra": "D", "texto": "Si la consulta ha afectado o devuelto registros"}, "explicacion": "SQL%FOUND es un atributo del cursor implícito que indica si la última sentencia SQL afectó o devolvió registros."}, {"id": 38, "pregunta": "¿Qué tipo de bases de datos almacena datos en formato JSON?", "opciones": [{"letra": "A", "texto": "Bases de grafos"}, {"letra": "B", "texto": "Bases de documentos"}, {"letra": "C", "texto": "Bases columnares"}, {"letra": "D", "texto": "Bases clave-valor"}], "respuesta_correcta": {"letra": "B", "texto": "Bases de documentos"}, "explicacion": "Las bases de datos de documentos almacenan documentos en formato JSON/BSON."}, {"id": 39, "pregunta": "¿Qué sentencia elimina exclusivamente el municipio cuyo identificador es 13?", "opciones": [{"letra": "A", "texto": "DELETE municipios ALL id = 13;"}, {"letra": "B", "texto": "TRUNCATE municipios WHERE id = 13;"}, {"letra": "C", "texto": "DELETE FROM municipios WHERE id = 13;"}, {"letra": "D", "texto": "UPDATE municipios SET id = NULL WHERE id = 13;"}], "respuesta_correcta": {"letra": "C", "texto": "DELETE FROM municipios WHERE id = 13;"}, "explicacion": "DELETE FROM municipios WHERE id = 13; elimina únicamente la fila cuyo identificador es 13."}, {"id": 40, "pregunta": "¿Qué es un procedimiento en PL/SQL?", "opciones": [{"letra": "A", "texto": "Una tabla temporal"}, {"letra": "B", "texto": "Un índice de consulta"}, {"letra": "C", "texto": "Un tipo de dato"}, {"letra": "D", "texto": "Un bloque almacenado de código"}], "respuesta_correcta": {"letra": "D", "texto": "Un bloque almacenado de código"}, "explicacion": "Un procedimiento PL/SQL es un bloque de código almacenado en la base de datos."}, {"id": 41, "pregunta": "¿Dónde se puede utilizar un IF en PL/SQL?", "opciones": [{"letra": "A", "texto": "Parte de declaraciones"}, {"letra": "B", "texto": "Parte ejecutable"}, {"letra": "C", "texto": "Inicialización"}, {"letra": "D", "texto": "Tratamiento de excepciones"}], "respuesta_correcta": {"letra": "B", "texto": "Parte ejecutable"}, "explicacion": "La sentencia IF se utiliza en la parte ejecutable del bloque PL/SQL para controlar el flujo."}, {"id": 42, "pregunta": "¿Qué característica de las bases de datos relacionales se basa en transacciones ACID?", "opciones": [{"letra": "A", "texto": "Escalabilidad horizontal"}, {"letra": "B", "texto": "Almacenamiento en documentos"}, {"letra": "C", "texto": "Consistencia fuerte"}, {"letra": "D", "texto": "Esquema flexible"}], "respuesta_correcta": {"letra": "C", "texto": "Consistencia fuerte"}, "explicacion": "Las bases de datos relacionales ofrecen consistencia fuerte basada en transacciones ACID."}, {"id": 43, "pregunta": "¿Qué significa que una base de datos NoSQL tenga consistencia eventual?", "opciones": [{"letra": "A", "texto": "Que todos los datos se eliminan al cerrar la sesión"}, {"letra": "B", "texto": "Que los datos nunca se actualizan"}, {"letra": "C", "texto": "Que los cambios pueden tardar en propagarse entre los nodos"}, {"letra": "D", "texto": "Que no permite consultas simultáneas"}], "respuesta_correcta": {"letra": "C", "texto": "Que los cambios pueden tardar en propagarse entre los nodos"}, "explicacion": "La consistencia eventual significa que los cambios se propagan entre nodos con cierto retraso, sin ser inmediatamente visibles en todos ellos."}, {"id": 44, "pregunta": "¿Qué permite la cláusula ON DELETE SET NULL?", "opciones": [{"letra": "A", "texto": "Evita eliminaciones"}, {"letra": "B", "texto": "Asigna valores por defecto"}, {"letra": "C", "texto": "Elimina todas las relaciones"}, {"letra": "D", "texto": "Asigna valores nulos en claves foráneas"}], "respuesta_correcta": {"letra": "D", "texto": "Asigna valores nulos en claves foráneas"}, "explicacion": "ON DELETE SET NULL asigna NULL a las claves foráneas relacionadas cuando se elimina el registro referenciado."}, {"id": 45, "pregunta": "¿Qué credenciales aparecen por defecto para acceder a Mongo Express en el ejemplo del tema?", "opciones": [{"letra": "A", "texto": "User: root, Password: root"}, {"letra": "B", "texto": "User: admin, Password: pass"}, {"letra": "C", "texto": "User: admin, Password: admin"}, {"letra": "D", "texto": "User: mongo, Password: mongo"}], "respuesta_correcta": {"letra": "B", "texto": "User: admin, Password: pass"}, "explicacion": "En el ejemplo del tema, Mongo Express usa las credenciales User: admin y Password: pass."}, {"id": 46, "pregunta": "¿Cuál es una ventaja de los procedimientos almacenados?", "opciones": [{"letra": "A", "texto": "Requieren menos espacio"}, {"letra": "B", "texto": "Eliminan claves foráneas"}, {"letra": "C", "texto": "Reutilizan lógica de negocio"}, {"letra": "D", "texto": "Crean índices automáticamente"}], "respuesta_correcta": {"letra": "C", "texto": "Reutilizan lógica de negocio"}, "explicacion": "Los procedimientos almacenados permiten centralizar y reutilizar la lógica de negocio."}, {"id": 47, "pregunta": "¿Qué ventaja tienen las bases clave-valor?", "opciones": [{"letra": "A", "texto": "Esquemas complejos"}, {"letra": "B", "texto": "Rendimiento alto para operaciones simples"}, {"letra": "C", "texto": "Organización jerárquica"}, {"letra": "D", "texto": "Alto costo de mantenimiento"}], "respuesta_correcta": {"letra": "B", "texto": "Rendimiento alto para operaciones simples"}, "explicacion": "Las bases clave-valor destacan por su alto rendimiento en operaciones simples de lectura y escritura mediante una clave."}, {"id": 48, "pregunta": "¿Qué tipo de parámetro permite entrada y salida en PL/SQL?", "opciones": [{"letra": "A", "texto": "OUT"}, {"letra": "B", "texto": "IN"}, {"letra": "C", "texto": "CONSTANT"}, {"letra": "D", "texto": "IN OUT"}], "respuesta_correcta": {"letra": "D", "texto": "IN OUT"}, "explicacion": "El parámetro IN OUT permite introducir un valor y también devolver un valor modificado."}, {"id": 49, "pregunta": "¿Qué instrucción permite mostrar un mensaje por pantalla en PL/SQL?", "opciones": [{"letra": "A", "texto": "PRINT_MESSAGE"}, {"letra": "B", "texto": "DBMS_OUTPUT.GET_LINE"}, {"letra": "C", "texto": "DBMS_OUTPUT.PUT_LINE"}, {"letra": "D", "texto": "SHOW_OUTPUT"}], "respuesta_correcta": {"letra": "C", "texto": "DBMS_OUTPUT.PUT_LINE"}, "explicacion": "DBMS_OUTPUT.PUT_LINE se usa en PL/SQL para mostrar mensajes por pantalla."}, {"id": 50, "pregunta": "¿Qué excepción se produce cuando una consulta SELECT INTO no devuelve ningún registro?", "opciones": [{"letra": "A", "texto": "NO_DATA_FOUND"}, {"letra": "B", "texto": "ZERO_DIVIDE"}, {"letra": "C", "texto": "DUP_VAL_ON_INDEX"}, {"letra": "D", "texto": "TOO_MANY_ROWS"}], "respuesta_correcta": {"letra": "A", "texto": "NO_DATA_FOUND"}, "explicacion": "Si SELECT INTO no encuentra ningún registro, Oracle lanza la excepción NO_DATA_FOUND."}, {"id": 51, "pregunta": "¿En qué puerto se accede a Mongo Express según la instalación del tema?", "opciones": [{"letra": "A", "texto": "1521"}, {"letra": "B", "texto": "27017"}, {"letra": "C", "texto": "8081"}, {"letra": "D", "texto": "3306"}], "respuesta_correcta": {"letra": "C", "texto": "8081"}, "explicacion": "Según la instalación del tema, Mongo Express se accede en el puerto 8081."}, {"id": 52, "pregunta": "¿Cuál propiedad garantiza la consistencia de los datos?", "opciones": [{"letra": "A", "texto": "Atomicidad"}, {"letra": "B", "texto": "Integridad"}, {"letra": "C", "texto": "Flexibilidad"}, {"letra": "D", "texto": "Redundancia"}], "respuesta_correcta": {"letra": "B", "texto": "Integridad"}, "explicacion": "La integridad garantiza que los datos cumplan las reglas y sean consistentes."}, {"id": 53, "pregunta": "Si se utiliza INSERT INTO municipios VALUES (12, 'Málaga', 574000), ¿qué condición debe cumplirse?", "opciones": [{"letra": "A", "texto": "Solo se puede insertar un valor por sentencia"}, {"letra": "B", "texto": "Es obligatorio indicar WHERE"}, {"letra": "C", "texto": "Los valores deben ordenarse alfabéticamente"}, {"letra": "D", "texto": "Los valores deben seguir el orden de las columnas definidas en la tabla"}], "respuesta_correcta": {"letra": "D", "texto": "Los valores deben seguir el orden de las columnas definidas en la tabla"}, "explicacion": "Al usar INSERT INTO tabla VALUES (...) sin indicar columnas, los valores deben respetar el orden de las columnas definidas en la tabla."}, {"id": 54, "pregunta": "¿Qué atributo de un cursor indica cuántas filas han sido afectadas por una consulta?", "opciones": [{"letra": "A", "texto": "%ROWCOUNT"}, {"letra": "B", "texto": "%NOTFOUND"}, {"letra": "C", "texto": "%FOUND"}, {"letra": "D", "texto": "%ISOPEN"}], "respuesta_correcta": {"letra": "A", "texto": "%ROWCOUNT"}, "explicacion": "%ROWCOUNT es el atributo del cursor que indica cuántas filas han sido afectadas o procesadas."}, {"id": 55, "pregunta": "¿Qué operador se usa para asignar valores en PL/SQL?", "opciones": [{"letra": "A", "texto": "=="}, {"letra": "B", "texto": ":="}, {"letra": "C", "texto": "="}, {"letra": "D", "texto": "+="}], "respuesta_correcta": {"letra": "B", "texto": ":="}, "explicacion": "En PL/SQL el operador de asignación es :=."}, {"id": 56, "pregunta": "¿Cuál es un caso de uso común para bases de grafos?", "opciones": [{"letra": "A", "texto": "Consultas jerárquicas"}, {"letra": "B", "texto": "Análisis de redes sociales"}, {"letra": "C", "texto": "Registros simples"}, {"letra": "D", "texto": "Almacenamiento de videos"}], "respuesta_correcta": {"letra": "B", "texto": "Análisis de redes sociales"}, "explicacion": "Las bases de grafos son adecuadas para analizar redes sociales y relaciones complejas entre entidades."}, {"id": 57, "pregunta": "¿Qué formato utiliza MongoDB para almacenar internamente los documentos?", "opciones": [{"letra": "A", "texto": "CSV"}, {"letra": "B", "texto": "HTML"}, {"letra": "C", "texto": "XML"}, {"letra": "D", "texto": "BSON"}], "respuesta_correcta": {"letra": "D", "texto": "BSON"}, "explicacion": "MongoDB almacena internamente los documentos en formato BSON (JSON binario)."}, {"id": 58, "pregunta": "¿Qué sucede al ejecutar DELETE FROM municipios sin cláusula WHERE?", "opciones": [{"letra": "A", "texto": "Se eliminan todos los registros de la tabla"}, {"letra": "B", "texto": "Se elimina la columna municipios"}, {"letra": "C", "texto": "Se elimina únicamente la estructura de la tabla"}, {"letra": "D", "texto": "Se elimina el primer registro"}], "respuesta_correcta": {"letra": "A", "texto": "Se eliminan todos los registros de la tabla"}, "explicacion": "DELETE FROM municipios sin WHERE elimina todos los registros de la tabla."}, {"id": 59, "pregunta": "¿Para qué sirve la cláusula WHERE en una sentencia UPDATE?", "opciones": [{"letra": "A", "texto": "Para especificar los nuevos valores"}, {"letra": "B", "texto": "Para indicar qué registros deben actualizarse"}, {"letra": "C", "texto": "Para crear una columna nueva"}, {"letra": "D", "texto": "Para ordenar los registros antes de modificarlos"}], "respuesta_correcta": {"letra": "B", "texto": "Para indicar qué registros deben actualizarse"}, "explicacion": "La cláusula WHERE indica qué registros cumple la condición y, por tanto, cuáles deben actualizarse."}, {"id": 60, "pregunta": "¿Qué garantiza ON DELETE CASCADE?", "opciones": [{"letra": "A", "texto": "Cambia valores"}, {"letra": "B", "texto": "Bloquea eliminaciones"}, {"letra": "C", "texto": "Elimina registros relacionados"}, {"letra": "D", "texto": "Asigna valores nulos"}], "respuesta_correcta": {"letra": "C", "texto": "Elimina registros relacionados"}, "explicacion": "ON DELETE CASCADE elimina automáticamente los registros relacionados cuando se borra el registro padre."}, {"id": 61, "pregunta": "¿Cuál es una característica de las bases columnares?", "opciones": [{"letra": "A", "texto": "Usan JSON exclusivamente"}, {"letra": "B", "texto": "Organizan datos por columnas"}, {"letra": "C", "texto": "No permiten consultas"}, {"letra": "D", "texto": "Requieren esquemas jerárquicos"}], "respuesta_correcta": {"letra": "B", "texto": "Organizan datos por columnas"}, "explicacion": "Las bases de datos columnares almacenan y organizan los datos por columnas."}, {"id": 62, "pregunta": "¿Qué herramienta se utiliza en el tema para gestionar MongoDB desde una interfaz web?", "opciones": [{"letra": "A", "texto": "Redis Desktop"}, {"letra": "B", "texto": "Mongo Express"}, {"letra": "C", "texto": "Docker Compose"}, {"letra": "D", "texto": "Neo4j Browser"}], "respuesta_correcta": {"letra": "B", "texto": "Mongo Express"}, "explicacion": "Mongo Express es la herramienta utilizada en el tema para gestionar MongoDB desde una interfaz web."}, {"id": 63, "pregunta": "¿Qué tipo de cursor es gestionado automáticamente por Oracle?", "opciones": [{"letra": "A", "texto": "Manual"}, {"letra": "B", "texto": "Temporal"}, {"letra": "C", "texto": "Implícito"}, {"letra": "D", "texto": "Explícito"}], "respuesta_correcta": {"letra": "C", "texto": "Implícito"}, "explicacion": "Oracle gestiona automáticamente los cursores implícitos; los explícitos los declara y controla el programador."}, {"id": 64, "pregunta": "En el siguiente documento JSON, ¿qué representa el campo ciudad? direccion: { calle: \"Calle Mayor\", ciudad: \"Oviedo\" }", "opciones": [{"letra": "A", "texto": "Un campo dentro de un documento anidado"}, {"letra": "B", "texto": "Una base de datos nueva"}, {"letra": "C", "texto": "Una colección independiente"}, {"letra": "D", "texto": "Una clave primaria obligatoria"}], "respuesta_correcta": {"letra": "A", "texto": "Un campo dentro de un documento anidado"}, "explicacion": "El campo ciudad está dentro del objeto direccion, por lo que es un campo de un documento anidado."}, {"id": 65, "pregunta": "¿Qué tipo de trigger se ejecuta antes de realizar una operación de inserción?", "opciones": [{"letra": "A", "texto": "AFTER DELETE"}, {"letra": "B", "texto": "BEFORE UPDATE"}, {"letra": "C", "texto": "AFTER INSERT"}, {"letra": "D", "texto": "BEFORE INSERT"}], "respuesta_correcta": {"letra": "D", "texto": "BEFORE INSERT"}, "explicacion": "BEFORE INSERT es el trigger que se ejecuta antes de realizar una inserción."}, {"id": 66, "pregunta": "¿Cuál comando elimina registros de una tabla?", "opciones": [{"letra": "A", "texto": "TRUNCATE TABLE"}, {"letra": "B", "texto": "REMOVE FROM"}, {"letra": "C", "texto": "DELETE FROM"}, {"letra": "D", "texto": "DROP TABLE"}], "respuesta_correcta": {"letra": "C", "texto": "DELETE FROM"}, "explicacion": "DELETE FROM elimina registros de una tabla; DROP TABLE elimina la tabla y TRUNCATE la vacía."}, {"id": 67, "pregunta": "En el comando de Docker para ejecutar MongoDB, ¿qué puerto del equipo se utiliza?", "opciones": [{"letra": "A", "texto": "5432"}, {"letra": "B", "texto": "27017"}, {"letra": "C", "texto": "8081"}, {"letra": "D", "texto": "3306"}], "respuesta_correcta": {"letra": "B", "texto": "27017"}, "explicacion": "MongoDB utiliza por defecto el puerto 27017."}, {"id": 68, "pregunta": "¿Qué propiedad ACID garantiza que una transacción pase la base de datos de un estado válido a otro estado válido?", "opciones": [{"letra": "A", "texto": "Atomicidad"}, {"letra": "B", "texto": "Consistencia"}, {"letra": "C", "texto": "Durabilidad"}, {"letra": "D", "texto": "Aislamiento"}], "respuesta_correcta": {"letra": "B", "texto": "Consistencia"}, "explicacion": "La consistencia garantiza que la transacción pase la base de datos de un estado válido a otro estado válido."}, {"id": 69, "pregunta": "¿Qué instrucción permite recuperar una fila de un cursor y almacenarla en variables?", "opciones": [{"letra": "A", "texto": "SELECT INTO"}, {"letra": "B", "texto": "CLOSE"}, {"letra": "C", "texto": "OPEN"}, {"letra": "D", "texto": "FETCH"}], "respuesta_correcta": {"letra": "D", "texto": "FETCH"}, "explicacion": "FETCH recupera la fila actual de un cursor y la almacena en variables."}, {"id": 70, "pregunta": "¿Qué diferencia existe entre un trigger BEFORE y uno AFTER?", "opciones": [{"letra": "A", "texto": "No existe ninguna diferencia"}, {"letra": "B", "texto": "BEFORE se ejecuta antes del evento y AFTER después"}, {"letra": "C", "texto": "BEFORE se ejecuta después y AFTER antes"}, {"letra": "D", "texto": "BEFORE solo funciona con DELETE"}], "respuesta_correcta": {"letra": "B", "texto": "BEFORE se ejecuta antes del evento y AFTER después"}, "explicacion": "Un trigger BEFORE se ejecuta antes del evento; un trigger AFTER se ejecuta después."}, {"id": 71, "pregunta": "¿Qué indica la cláusula FOR EACH ROW en un trigger?", "opciones": [{"letra": "A", "texto": "Que solo funciona con consultas SELECT"}, {"letra": "B", "texto": "Que se ejecuta una vez por cada fila afectada"}, {"letra": "C", "texto": "Que se ejecuta una vez al día"}, {"letra": "D", "texto": "Que se ejecuta al cerrar la base de datos"}], "respuesta_correcta": {"letra": "B", "texto": "Que se ejecuta una vez por cada fila afectada"}, "explicacion": "FOR EACH ROW indica que el trigger se ejecuta una vez por cada fila afectada."}, {"id": 72, "pregunta": "¿Qué tipo de escalabilidad suelen utilizar las bases de datos no relacionales?", "opciones": [{"letra": "A", "texto": "No permiten escalar"}, {"letra": "B", "texto": "Escalabilidad vertical"}, {"letra": "C", "texto": "Escalabilidad horizontal"}, {"letra": "D", "texto": "Escalabilidad manual"}], "respuesta_correcta": {"letra": "C", "texto": "Escalabilidad horizontal"}, "explicacion": "Las bases de datos no relacionales suelen escalar horizontalmente añadiendo más nodos."}, {"id": 73, "pregunta": "¿Qué ocurre si se ejecuta UPDATE municipios SET nombre = 'Sevilla' sin incluir WHERE?", "opciones": [{"letra": "A", "texto": "La sentencia siempre genera un error"}, {"letra": "B", "texto": "Se eliminan todos los registros"}, {"letra": "C", "texto": "Se modifica únicamente el primer registro"}, {"letra": "D", "texto": "Se modifica el nombre de todos los registros de la tabla"}], "respuesta_correcta": {"letra": "D", "texto": "Se modifica el nombre de todos los registros de la tabla"}, "explicacion": "Un UPDATE sin WHERE afecta a todas las filas de la tabla, modificando el nombre de todos los registros."}, {"id": 74, "pregunta": "¿Qué mecanismo se utiliza para garantizar que una clave foránea haga referencia a un registro válido de otra tabla?", "opciones": [{"letra": "A", "texto": "La instrucción COMMIT"}, {"letra": "B", "texto": "Un índice UNIQUE en cualquier columna"}, {"letra": "C", "texto": "La cláusula ORDER BY"}, {"letra": "D", "texto": "La restricción FOREIGN KEY"}], "respuesta_correcta": {"letra": "D", "texto": "La restricción FOREIGN KEY"}, "explicacion": "La restricción FOREIGN KEY garantiza que la clave foránea haga referencia a un registro válido de otra tabla."}, {"id": 75, "pregunta": "¿Qué permite el uso de excepciones en PL/SQL?", "opciones": [{"letra": "A", "texto": "Crear índices"}, {"letra": "B", "texto": "Manejar errores"}, {"letra": "C", "texto": "Optimizar consultas"}, {"letra": "D", "texto": "Eliminar claves duplicadas"}], "respuesta_correcta": {"letra": "B", "texto": "Manejar errores"}, "explicacion": "Las excepciones en PL/SQL permiten detectar y manejar errores durante la ejecución."}, {"id": 76, "pregunta": "¿Qué sentencia modifica la población del municipio con id 11 a 800000?", "opciones": [{"letra": "A", "texto": "UPDATE municipios SET poblacion = 800000;"}, {"letra": "B", "texto": "UPDATE municipios SET poblacion = 800000 WHERE id = 11;"}, {"letra": "C", "texto": "INSERT INTO municipios (poblacion) VALUES (800000) WHERE id = 11;"}, {"letra": "D", "texto": "DELETE FROM municipios WHERE id = 11;"}], "respuesta_correcta": {"letra": "B", "texto": "UPDATE municipios SET poblacion = 800000 WHERE id = 11;"}, "explicacion": "UPDATE municipios SET poblacion = 800000 WHERE id = 11; modifica únicamente el municipio con id 11."}, {"id": 77, "pregunta": "¿Qué sentencia elimina únicamente el municipio cuyo ID es 15?", "opciones": [{"letra": "A", "texto": "TRUNCATE municipios WHERE id = 15;"}, {"letra": "B", "texto": "DELETE municipios WHERE id = 15;"}, {"letra": "C", "texto": "UPDATE municipios SET id = 15;"}, {"letra": "D", "texto": "DELETE FROM municipios WHERE id = 15;"}], "respuesta_correcta": {"letra": "D", "texto": "DELETE FROM municipios WHERE id = 15;"}, "explicacion": "La sentencia correcta es DELETE FROM municipios WHERE id = 15;, que elimina solo la fila indicada."}, {"id": 78, "pregunta": "¿Qué ventaja ofrecen las bases de datos no relacionales para aplicaciones modernas?", "opciones": [{"letra": "A", "texto": "Esquemas rígidos"}, {"letra": "B", "texto": "Menor flexibilidad"}, {"letra": "C", "texto": "Menor seguridad"}, {"letra": "D", "texto": "Alta escalabilidad"}], "respuesta_correcta": {"letra": "D", "texto": "Alta escalabilidad"}, "explicacion": "Las bases de datos no relacionales ofrecen alta escalabilidad para aplicaciones modernas."}, {"id": 79, "pregunta": "¿Cuál es un ejemplo de base de datos de documentos?", "opciones": [{"letra": "A", "texto": "Neo4j"}, {"letra": "B", "texto": "Redis"}, {"letra": "C", "texto": "Apache Cassandra"}, {"letra": "D", "texto": "MongoDB"}], "respuesta_correcta": {"letra": "D", "texto": "MongoDB"}, "explicacion": "MongoDB es un ejemplo de base de datos de documentos."}, {"id": 80, "pregunta": "¿Qué propiedad ACID asegura que los datos permanezcan guardados incluso si ocurre un fallo después de confirmar la transacción?", "opciones": [{"letra": "A", "texto": "Durabilidad"}, {"letra": "B", "texto": "Atomicidad"}, {"letra": "C", "texto": "Consistencia"}, {"letra": "D", "texto": "Aislamiento"}], "respuesta_correcta": {"letra": "A", "texto": "Durabilidad"}, "explicacion": "La durabilidad asegura que los cambios confirmados permanezcan guardados aunque ocurra un fallo posterior."}, {"id": 81, "pregunta": "Durante una transferencia bancaria se resta dinero de una cuenta, pero falla la operación antes de ingresarlo en la otra. ¿Qué acción permite deshacer los cambios de la transacción?", "opciones": [{"letra": "A", "texto": "TRIGGER"}, {"letra": "B", "texto": "COMMIT"}, {"letra": "C", "texto": "FOREIGN KEY"}, {"letra": "D", "texto": "ROLLBACK"}], "respuesta_correcta": {"letra": "D", "texto": "ROLLBACK"}, "explicacion": "ROLLBACK deshace los cambios de la transacción, evitando que la resta de dinero quede aplicada si la transferencia falla."}, {"id": 82, "pregunta": "¿Qué significa la atomicidad en las transacciones?", "opciones": [{"letra": "A", "texto": "Los datos son siempre visibles"}, {"letra": "B", "texto": "Los cambios son automáticos"}, {"letra": "C", "texto": "Todas o ninguna operación se ejecuta"}, {"letra": "D", "texto": "La transacción es reversible"}], "respuesta_correcta": {"letra": "C", "texto": "Todas o ninguna operación se ejecuta"}, "explicacion": "La atomicidad significa que una transacción se ejecuta completa o no se ejecuta ninguna de sus operaciones."}, {"id": 83, "pregunta": "¿Qué parte de un bloque PL/SQL contiene las instrucciones que se ejecutan?", "opciones": [{"letra": "A", "texto": "BEGIN ... END"}, {"letra": "B", "texto": "EXCEPTION"}, {"letra": "C", "texto": "DECLARE"}, {"letra": "D", "texto": "SELECT"}], "respuesta_correcta": {"letra": "A", "texto": "BEGIN ... END"}, "explicacion": "La parte ejecutable de un bloque PL/SQL está delimitada por BEGIN ... END."}, {"id": 84, "pregunta": "¿Qué tipo de dato puede almacenarse como valor en un documento BSON?", "opciones": [{"letra": "A", "texto": "Únicamente claves"}, {"letra": "B", "texto": "Solo números"}, {"letra": "C", "texto": "Texto, números, fechas y otros tipos"}, {"letra": "D", "texto": "Solo texto"}], "respuesta_correcta": {"letra": "C", "texto": "Texto, números, fechas y otros tipos"}, "explicacion": "BSON admite valores de muchos tipos: texto, números, fechas, arrays, objetos, etc."}, {"id": 85, "pregunta": "¿Cuál es el objetivo principal del control de concurrencia en una base de datos multiusuario?", "opciones": [{"letra": "A", "texto": "Impedir que se realicen transacciones"}, {"letra": "B", "texto": "Aumentar el tamaño de las tablas"}, {"letra": "C", "texto": "Evitar conflictos e inconsistencias cuando varios usuarios acceden simultáneamente"}, {"letra": "D", "texto": "Eliminar automáticamente los registros antiguos"}], "respuesta_correcta": {"letra": "C", "texto": "Evitar conflictos e inconsistencias cuando varios usuarios acceden simultáneamente"}, "explicacion": "El control de concurrencia evita conflictos e inconsistencias cuando varios usuarios acceden simultáneamente a los datos."}, {"id": 86, "pregunta": "¿Qué ocurre al ejecutar v_total := 10 + 5;?", "opciones": [{"letra": "A", "texto": "Se crea una tabla"}, {"letra": "B", "texto": "Se imprime el número 15"}, {"letra": "C", "texto": "Se asigna el valor 15 a la variable"}, {"letra": "D", "texto": "Se declara una constante"}], "respuesta_correcta": {"letra": "C", "texto": "Se asigna el valor 15 a la variable"}, "explicacion": "La instrucción v_total := 10 + 5; asigna el resultado de la suma, 15, a la variable v_total."}, {"id": 87, "pregunta": "¿Qué ocurre cuando se produce una excepción NO_DATA_FOUND?", "opciones": [{"letra": "A", "texto": "Se abre un cursor"}, {"letra": "B", "texto": "Se eliminan todos los registros"}, {"letra": "C", "texto": "Se confirma la transacción"}, {"letra": "D", "texto": "No se encuentra ningún registro en una consulta que esperaba obtener uno"}], "respuesta_correcta": {"letra": "D", "texto": "No se encuentra ningún registro en una consulta que esperaba obtener uno"}, "explicacion": "NO_DATA_FOUND se produce cuando una consulta SELECT INTO no encuentra ningún registro."}, {"id": 88, "pregunta": "¿Qué operador de MongoDB permite buscar documentos cuyo valor sea mayor que 18?", "opciones": [{"letra": "A", "texto": "$gt"}, {"letra": "B", "texto": "$lt"}, {"letra": "C", "texto": "$in"}, {"letra": "D", "texto": "$eq"}], "respuesta_correcta": {"letra": "A", "texto": "$gt"}, "explicacion": "El operador $gt significa «mayor que»; $lt es menor que, $in pertenece a un conjunto y $eq es igual."}, {"id": 89, "pregunta": "¿Qué formato utiliza MongoDB habitualmente para representar documentos?", "opciones": [{"letra": "A", "texto": "TXT"}, {"letra": "B", "texto": "CSV"}, {"letra": "C", "texto": "HTML"}, {"letra": "D", "texto": "JSON"}], "respuesta_correcta": {"letra": "D", "texto": "JSON"}, "explicacion": "MongoDB representa habitualmente los documentos en JSON, aunque internamente los almacena en BSON."}, {"id": 90, "pregunta": "¿Cuál es la diferencia entre COMMIT y ROLLBACK?", "opciones": [{"letra": "A", "texto": "COMMIT guarda cambios y ROLLBACK deshace"}, {"letra": "B", "texto": "Ambos hacen lo mismo"}, {"letra": "C", "texto": "ROLLBACK guarda cambios"}, {"letra": "D", "texto": "COMMIT cancela cambios"}], "respuesta_correcta": {"letra": "A", "texto": "COMMIT guarda cambios y ROLLBACK deshace"}, "explicacion": "COMMIT guarda y confirma los cambios; ROLLBACK los deshace."}];
+const TOTAL = QUESTIONS.length;
+const STORAGE_KEY = SUBJECT.storageKey;
+const EXP_LABEL = SUBJECT.explanationLabel;
+
+const QUESTION_BY_ID = new Map(QUESTIONS.map((q, index) => [String(q.id), { q, index }]));
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char]));
+}
+function fold(value) {
+  return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+function round1(number) { return Math.round(number * 10) / 10; }
+function formatNota(number) { return Number(number).toFixed(1).replace('.', ','); }
+function formatDate(iso) {
+  try {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return String(iso);
+    return date.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+      ' · ' + date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  } catch (error) { return String(iso); }
+}
+function shuffleArray(list) {
+  const copy = list.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function normalizeAttempt(attempt) {
+  const answers = {};
+  if (attempt.answers && typeof attempt.answers === 'object') {
+    for (const [id, letter] of Object.entries(attempt.answers)) {
+      if (QUESTION_BY_ID.has(String(id)) && typeof letter === 'string') answers[String(id)] = letter;
+    }
+  }
+  let questionIds = Array.isArray(attempt.questionIds)
+    ? attempt.questionIds.map(String).filter(id => QUESTION_BY_ID.has(id))
+    : [];
+  if (!questionIds.length) questionIds = QUESTIONS.map(q => String(q.id));
+  const total = Number.isFinite(Number(attempt.total)) && Number(attempt.total) > 0
+    ? Number(attempt.total) : questionIds.length;
+  return {
+    id: String(attempt.id || ('a_' + Math.random().toString(36).slice(2, 10))),
+    type: attempt.type === 'review' ? 'review' : 'exam',
+    date: attempt.date || new Date().toISOString(),
+    total,
+    correct: Number(attempt.correct) || 0,
+    wrong: Number(attempt.wrong) || 0,
+    unanswered: Number(attempt.unanswered) || 0,
+    score: Number.isFinite(Number(attempt.score)) ? Number(attempt.score) : 0,
+    pendingAfter: Number(attempt.pendingAfter) || 0,
+    answers,
+    questionIds
+  };
+}
+
+function loadStore() {
+  const fallback = { pending: [], attempts: [] };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    const pending = Array.isArray(parsed.pending)
+      ? [...new Set(parsed.pending.map(String))].filter(id => QUESTION_BY_ID.has(id))
+      : [];
+    const attempts = Array.isArray(parsed.attempts)
+      ? parsed.attempts.filter(a => a && typeof a === 'object').map(normalizeAttempt)
+      : [];
+    return { pending, attempts };
+  } catch (error) {
+    return fallback;
+  }
+}
+
+let store = loadStore();
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch (error) { /* almacenamiento no disponible */ }
+}
+function isPending(id) { return store.pending.includes(String(id)); }
+function addPending(id) {
+  id = String(id);
+  if (QUESTION_BY_ID.has(id) && !store.pending.includes(id)) store.pending.push(id);
+}
+function removePending(id) {
+  id = String(id);
+  store.pending = store.pending.filter(item => item !== id);
+}
+
+const examState = {
+  active: false,
+  order: [],
+  current: 0,
+  answers: {},
+  resultRecord: null,
+  resultFilter: 'all',
+  shuffle: false
+};
+const reviewState = {
+  active: false,
+  order: [],
+  current: 0,
+  answers: {},
+  correct: 0,
+  wrong: 0,
+  initialCount: 0,
+  finishedRecord: null,
+  filter: 'all'
+};
+let historyFilter = 'all';
+
+function updateHeader() {
+  const pending = store.pending.length;
+  const exams = store.attempts.filter(a => a.type === 'exam').length;
+  const pendingEl = $('#hdr-pending');
+  const examsEl = $('#hdr-exams');
+  const badge = $('#pending-badge');
+  if (pendingEl) pendingEl.textContent = pending;
+  if (examsEl) examsEl.textContent = exams;
+  if (badge) {
+    badge.textContent = pending;
+    badge.classList.toggle('zero', pending === 0);
+  }
+}
+
+function showConfirm({ title, message, confirmLabel = 'Aceptar', cancelLabel = 'Cancelar', onConfirm }) {
+  const root = $('#modal-root');
+  root.innerHTML = `
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <span class="eyebrow">Confirmar</span>
+      <h2 id="modal-title">${esc(title)}</h2>
+      <p>${esc(message)}</p>
+      <div class="modal-actions">
+        <button type="button" class="btn subtle modal-cancel">${esc(cancelLabel)}</button>
+        <button type="button" class="btn primary modal-confirm">${esc(confirmLabel)}</button>
+      </div>
+    </div>`;
+  root.classList.add('open');
+  const close = () => {
+    root.classList.remove('open');
+    root.innerHTML = '';
+  };
+  root.querySelector('.modal-cancel').addEventListener('click', close);
+  root.querySelector('.modal-backdrop').addEventListener('click', close);
+  root.querySelector('.modal-confirm').addEventListener('click', () => {
+    close();
+    onConfirm();
+  });
+}
+function attemptCounts(record) {
+  const qids = record.questionIds && record.questionIds.length
+    ? record.questionIds : QUESTIONS.map(q => String(q.id));
+  const counts = { all: 0, correct: 0, wrong: 0, unanswered: 0 };
+  for (const id of qids) {
+    const entry = QUESTION_BY_ID.get(String(id));
+    if (!entry) continue;
+    counts.all++;
+    const selected = record.answers ? record.answers[String(id)] : null;
+    if (!selected) counts.unanswered++;
+    else if (selected === entry.q.respuesta_correcta.letra) counts.correct++;
+    else counts.wrong++;
+  }
+  return { qids, counts };
+}
+
+function reviewListHTML(record, filter) {
+  const { qids, counts } = attemptCounts(record);
+  const allowed = ['all', 'wrong', 'correct'];
+  if (record.type === 'exam') allowed.push('unanswered');
+  if (!allowed.includes(filter)) filter = 'all';
+  const filters = [
+    ['all', 'Todas'],
+    ['wrong', 'Falladas'],
+    ['correct', 'Correctas']
+  ];
+  if (record.type === 'exam') filters.push(['unanswered', 'Sin responder']);
+  const filterButtons = filters.map(([key, label]) =>
+    `<button type="button" class="filter-chip ${filter === key ? 'active' : ''}" data-filter="${key}">${label} <span>${counts[key]}</span></button>`
+  ).join('');
+  const items = [];
+  for (const id of qids) {
+    const entry = QUESTION_BY_ID.get(String(id));
+    if (!entry) continue;
+    const selected = record.answers ? record.answers[String(id)] || null : null;
+    const isCorrect = !!selected && selected === entry.q.respuesta_correcta.letra;
+    const isSkipped = !selected;
+    if (filter === 'wrong' && !(selected && !isCorrect)) continue;
+    if (filter === 'correct' && !isCorrect) continue;
+    if (filter === 'unanswered' && !isSkipped) continue;
+    items.push(reviewItemHTML(entry.q, selected));
+  }
+  const heading = record.type === 'review' ? 'Revisión del repaso' : 'Revisión del examen';
+  return `
+    <div class="review-toolbar">
+      <div>
+        <span class="eyebrow">Respuestas y explicaciones</span>
+        <h3>${heading}</h3>
+      </div>
+      <div class="filter-group" role="group" aria-label="Filtrar preguntas">${filterButtons}</div>
+    </div>
+    <div class="review-list">${items.length ? items.join('') : '<div class="empty-soft">No hay preguntas en este filtro.</div>'}</div>`;
+}
+
+function reviewItemHTML(q, selected) {
+  const correct = q.respuesta_correcta;
+  const isCorrect = !!selected && selected === correct.letra;
+  const skipped = !selected;
+  const statusClass = isCorrect ? 'ok' : skipped ? 'skip' : 'ko';
+  const statusText = isCorrect ? 'Correcta' : skipped ? 'Sin responder' : 'Incorrecta';
+  const itemClass = isCorrect ? 'is-correct' : skipped ? 'is-skipped' : 'is-wrong';
+  const optionsHTML = q.opciones.map(opt => {
+    const isCorrectOpt = opt.letra === correct.letra;
+    const isSelected = selected === opt.letra;
+    let optionClass = 'review-opt';
+    if (isCorrectOpt) optionClass += ' correct-answer';
+    if (isSelected) optionClass += isCorrectOpt ? ' selected-correct' : ' selected-wrong';
+    let tags = '';
+    if (isCorrectOpt) tags += '<span class="tag tag-ok">Respuesta correcta</span>';
+    if (isSelected) tags += `<span class="tag ${isCorrectOpt ? 'tag-ok' : 'tag-ko'}">Tu respuesta</span>`;
+    return `
+      <div class="${optionClass}">
+        <span class="letter">${esc(opt.letra)}</span>
+        <span class="option-text">${esc(opt.texto)}</span>
+        <span class="tags">${tags}</span>
+      </div>`;
+  }).join('');
+  return `
+    <article class="review-item card-soft ${itemClass}">
+      <div class="review-head">
+        <span class="q-id">Pregunta #${esc(q.id)}</span>
+        <span class="status-pill ${statusClass}">${statusText}</span>
+      </div>
+      <h3 class="review-question">${esc(q.pregunta)}</h3>
+      <div class="review-options">${optionsHTML}</div>
+      <div class="explanation">
+        <span class="exp-label">${esc(EXP_LABEL)}</span>
+        <p>${esc(q.explicacion)}</p>
+      </div>
+    </article>`;
+}
+
+function optionButtonHTML(opt, selected) {
+  return `
+    <button type="button" class="option ${selected ? 'selected' : ''}" data-letter="${esc(opt.letra)}">
+      <span class="letter">${esc(opt.letra)}</span>
+      <span class="option-text">${esc(opt.texto)}</span>
+    </button>`;
+}
+
+function reviewOptionButtonHTML(q, opt, selected) {
+  const wasAnswered = !!selected;
+  const isCorrectOpt = opt.letra === q.respuesta_correcta.letra;
+  const isSelected = selected === opt.letra;
+  let cls = 'option review-option';
+  if (wasAnswered) {
+    if (isCorrectOpt) cls += ' correct';
+    else if (isSelected) cls += ' wrong';
+    else cls += ' dimmed';
+  }
+  let tag = '';
+  if (wasAnswered) {
+    if (isSelected && isCorrectOpt) tag = '<span class="opt-tag">Correcta · tu respuesta</span>';
+    else if (isSelected) tag = '<span class="opt-tag">Tu respuesta</span>';
+    else if (isCorrectOpt) tag = '<span class="opt-tag">Respuesta correcta</span>';
+  }
+  return `
+    <button type="button" class="${cls}" data-letter="${esc(opt.letra)}" ${wasAnswered ? 'disabled' : ''}>
+      <span class="letter">${esc(opt.letra)}</span>
+      <span class="option-text">${esc(opt.texto)}</span>
+      ${tag}
+    </button>`;
+}
+/* Examen completo */
+function examIntroHTML() {
+  const last = store.attempts.find(a => a.type === 'exam');
+  const lastHTML = last ? `
+    <div class="last-attempt card-soft">
+      <div>
+        <span class="eyebrow">Último examen</span>
+        <p>${esc(formatDate(last.date))} · Nota <strong>${formatNota(last.score)}/10</strong> · ${last.correct} aciertos · ${last.wrong} errores</p>
+      </div>
+      <button type="button" class="btn subtle" id="btn-view-last">Ver revisión</button>
+    </div>` : '';
+  const pendingButton = store.pending.length > 0
+    ? `<button type="button" class="btn secondary" id="btn-review-from-intro">Repasar fallos (${store.pending.length})</button>`
+    : '';
+  return `
+    <div class="hero-card card">
+      <div class="hero-copy">
+        <span class="eyebrow">Examen completo</span>
+        <h2>Pon a prueba lo que sabes</h2>
+        <p class="lead">Responde las <strong>${TOTAL} preguntas</strong> del simulador y corrige el examen al finalizar. Verás tu nota, los aciertos y los errores, y podrás revisar cada respuesta con su explicación.</p>
+        <div class="hero-actions">
+          <label class="check-card">
+            <input type="checkbox" id="exam-shuffle" ${examState.shuffle ? 'checked' : ''}>
+            <span><strong>Orden aleatorio</strong><small>Mezcla las preguntas al empezar</small></span>
+          </label>
+          <button type="button" class="btn primary btn-lg" id="btn-start-exam">Comenzar examen →</button>
+          ${pendingButton}
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="info-tile"><span class="info-num">${TOTAL}</span><span>preguntas</span></div>
+        <div class="info-tile"><span class="info-num">4</span><span>opciones por pregunta</span></div>
+        <div class="info-tile"><span class="info-num">${store.pending.length}</span><span>fallos pendientes</span></div>
+      </div>
+    </div>
+    ${lastHTML}
+    <div class="feature-grid">
+      <div class="feature-card"><span class="feature-dot">1</span><h3>Examen y corrección</h3><p>Responde a tu ritmo, navega entre preguntas y corrige todo al finalizar.</p></div>
+      <div class="feature-card"><span class="feature-dot">2</span><h3>Repaso de fallos</h3><p>Guarda las preguntas falladas y repásalas hasta acertarlas todas.</p></div>
+      <div class="feature-card"><span class="feature-dot">3</span><h3>Progreso guardado</h3><p>Tu historial, tus resultados y tus fallos pendientes se conservan en este navegador.</p></div>
+    </div>`;
+}
+
+function examActiveHTML() {
+  const q = QUESTIONS[examState.order[examState.current]];
+  const id = String(q.id);
+  const selected = examState.answers[id] || null;
+  const answeredCount = Object.keys(examState.answers).length;
+  const progress = ((examState.current + 1) / TOTAL) * 100;
+  const dots = examState.order.map((qIndex, position) => {
+    const dotId = String(QUESTIONS[qIndex].id);
+    const classes = ['dot'];
+    if (examState.answers[dotId]) classes.push('answered');
+    if (position === examState.current) classes.push('current');
+    return `<button type="button" class="${classes.join(' ')}" data-goto="${position}" title="Pregunta ${position + 1}" aria-label="Ir a la pregunta ${position + 1}">${position + 1}</button>`;
+  }).join('');
+  const isLast = examState.current === TOTAL - 1;
+  return `
+    <article class="exam-shell card">
+      <div class="exam-head">
+        <div><span class="pill">Examen completo</span><span class="muted text-small">Pregunta ${examState.current + 1} de ${TOTAL}</span></div>
+        <button type="button" class="btn subtle" id="btn-finish-exam">Finalizar examen</button>
+      </div>
+      <div class="progress"><span style="width:${progress}%"></span></div>
+      <div class="question-card">
+        <div class="q-meta">
+          <span class="q-id">Pregunta #${esc(q.id)}</span>
+          <span class="q-answered ${selected ? 'yes' : ''}">${selected ? 'Respondida' : 'Sin responder'}</span>
+        </div>
+        <h2 class="question-title">${esc(q.pregunta)}</h2>
+        <div class="options" role="group" aria-label="Opciones de respuesta">
+          ${q.opciones.map(opt => optionButtonHTML(opt, opt.letra === selected)).join('')}
+        </div>
+      </div>
+      <div class="nav-row">
+        <button type="button" class="btn secondary" id="btn-prev" ${examState.current === 0 ? 'disabled' : ''}>← Anterior</button>
+        <span class="nav-status">${answeredCount} de ${TOTAL} respondidas</span>
+        ${isLast
+          ? '<button type="button" class="btn primary" id="btn-finish-exam-bottom">Finalizar examen</button>'
+          : '<button type="button" class="btn secondary" id="btn-next">Siguiente →</button>'}
+      </div>
+      <details class="dots-wrap" ${TOTAL <= 60 ? 'open' : ''}>
+        <summary>Mapa de preguntas</summary>
+        <div class="dots">${dots}</div>
+      </details>
+    </article>`;
+}
+
+function examSummaryHTML(record) {
+  const pct = record.total ? Math.round((record.correct / record.total) * 100) : 0;
+  const pending = store.pending.length;
+  const headline = pct >= 70 ? '¡Buen trabajo!' : pct >= 50 ? 'Aprobado, sigue así' : 'Sigue practicando';
+  return `
+    <section class="result-summary card">
+      <div class="result-head">
+        <div>
+          <span class="eyebrow">Examen finalizado</span>
+          <h2 class="result-title">${headline}</h2>
+          <p class="muted text-small">${esc(formatDate(record.date))} · ${record.total} preguntas</p>
+        </div>
+        <div class="score-ring" style="--pct:${pct}%"><div><strong>${formatNota(record.score)}</strong><span>sobre 10</span></div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card ok"><strong>${record.correct}</strong><span>Aciertos</span></div>
+        <div class="stat-card ko"><strong>${record.wrong}</strong><span>Errores</span></div>
+        <div class="stat-card skip"><strong>${record.unanswered || 0}</strong><span>Sin responder</span></div>
+        <div class="stat-card soft"><strong>${pending}</strong><span>Fallos pendientes</span></div>
+      </div>
+      ${pending === 0
+        ? `<div class="banner success"><span class="banner-icon">✓</span><div><strong>¡Has superado todos los fallos!</strong><p>No tienes preguntas pendientes de repaso.</p></div></div>`
+        : `<div class="banner soft"><span class="banner-icon">↻</span><div><strong>Tienes ${pending} pregunta${pending === 1 ? '' : 's'} pendiente${pending === 1 ? '' : 's'}</strong><p>Repasa solo las preguntas falladas cuando quieras.</p></div></div>`}
+      <div class="result-actions">
+        ${pending > 0 ? `<button type="button" class="btn primary" data-action="go-review">Repasar fallos (${pending})</button>` : ''}
+        <button type="button" class="btn secondary" data-action="new-exam">Nuevo examen</button>
+        <button type="button" class="btn subtle" data-action="go-history">Ver historial</button>
+      </div>
+    </section>`;
+}
+
+function renderExam() {
+  const view = $('#exam-view');
+  if (examState.active) {
+    view.innerHTML = examActiveHTML();
+    bindExamActive();
+    return;
+  }
+  if (examState.resultRecord) {
+    view.innerHTML = `<div class="result-stack">${examSummaryHTML(examState.resultRecord)}<section class="review-section card">${reviewListHTML(examState.resultRecord, examState.resultFilter)}</section></div>`;
+    bindExamResult();
+    return;
+  }
+  view.innerHTML = examIntroHTML();
+  bindExamIntro();
+}
+
+function bindExamIntro() {
+  const view = $('#exam-view');
+  const shuffleInput = $('#exam-shuffle');
+  if (shuffleInput) shuffleInput.addEventListener('change', event => { examState.shuffle = event.target.checked; });
+  const startBtn = $('#btn-start-exam');
+  if (startBtn) startBtn.addEventListener('click', startExam);
+  const reviewBtn = $('#btn-review-from-intro');
+  if (reviewBtn) reviewBtn.addEventListener('click', startReviewSession);
+  const viewLast = $('#btn-view-last');
+  if (viewLast) viewLast.addEventListener('click', () => {
+    const last = store.attempts.find(a => a.type === 'exam');
+    if (!last) return;
+    examState.active = false;
+    examState.resultRecord = last;
+    examState.resultFilter = 'all';
+    renderExam();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+function bindExamActive() {
+  const view = $('#exam-view');
+  $$('.option[data-letter]', view).forEach(btn => btn.addEventListener('click', () => selectExamAnswer(btn.dataset.letter)));
+  const prev = $('#btn-prev');
+  if (prev) prev.addEventListener('click', () => goExam(-1));
+  const next = $('#btn-next');
+  if (next) next.addEventListener('click', () => goExam(1));
+  const finishTop = $('#btn-finish-exam');
+  if (finishTop) finishTop.addEventListener('click', requestFinishExam);
+  const finishBottom = $('#btn-finish-exam-bottom');
+  if (finishBottom) finishBottom.addEventListener('click', requestFinishExam);
+  $$('.dot[data-goto]', view).forEach(btn => btn.addEventListener('click', () => {
+    examState.current = Number(btn.dataset.goto);
+    renderExam();
+  }));
+}
+
+function bindExamResult() {
+  const view = $('#exam-view');
+  $$('[data-filter]', view).forEach(btn => btn.addEventListener('click', () => {
+    examState.resultFilter = btn.dataset.filter;
+    renderExam();
+  }));
+  const goReview = $('[data-action="go-review"]', view);
+  if (goReview) goReview.addEventListener('click', startReviewSession);
+  const newExam = $('[data-action="new-exam"]', view);
+  if (newExam) newExam.addEventListener('click', () => {
+    examState.resultRecord = null;
+    examState.active = false;
+    examState.resultFilter = 'all';
+    renderExam();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  const goHistory = $('[data-action="go-history"]', view);
+  if (goHistory) goHistory.addEventListener('click', () => switchTab('history'));
+}
+
+function startExam() {
+  const order = QUESTIONS.map((_, index) => index);
+  examState.active = true;
+  examState.order = examState.shuffle ? shuffleArray(order) : order;
+  examState.current = 0;
+  examState.answers = {};
+  examState.resultRecord = null;
+  examState.resultFilter = 'all';
+  renderExam();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectExamAnswer(letter) {
+  if (!examState.active) return;
+  const q = QUESTIONS[examState.order[examState.current]];
+  examState.answers[String(q.id)] = letter;
+  renderExam();
+}
+
+function goExam(delta) {
+  if (!examState.active) return;
+  const next = examState.current + delta;
+  if (next < 0 || next >= TOTAL) return;
+  examState.current = next;
+  renderExam();
+}
+
+function requestFinishExam() {
+  if (!examState.active) return;
+  const answered = Object.keys(examState.answers).length;
+  const missing = TOTAL - answered;
+  if (missing > 0) {
+    showConfirm({
+      title: `Quedan ${missing} pregunta${missing === 1 ? '' : 's'} sin responder`,
+      message: 'Las preguntas sin responder no sumarán aciertos. ¿Quieres finalizar el examen de todos modos?',
+      confirmLabel: 'Finalizar examen',
+      cancelLabel: 'Seguir respondiendo',
+      onConfirm: finalizeExam
+    });
+  } else {
+    finalizeExam();
+  }
+}
+
+function finalizeExam() {
+  if (!examState.active) return;
+  let correct = 0;
+  let wrong = 0;
+  let unanswered = 0;
+  const answersClean = {};
+  const correctIds = new Set();
+  const wrongIds = new Set();
+  for (const q of QUESTIONS) {
+    const id = String(q.id);
+    const selected = examState.answers[id] || null;
+    if (!selected) { unanswered++; continue; }
+    answersClean[id] = selected;
+    if (selected === q.respuesta_correcta.letra) {
+      correct++;
+      correctIds.add(id);
+    } else {
+      wrong++;
+      wrongIds.add(id);
+    }
+  }
+  store.pending = store.pending.filter(id => !correctIds.has(id));
+  wrongIds.forEach(id => { if (!store.pending.includes(id)) store.pending.push(id); });
+  const questionIds = examState.order.map(index => String(QUESTIONS[index].id));
+  const record = normalizeAttempt({
+    id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+    type: 'exam',
+    date: new Date().toISOString(),
+    total: TOTAL,
+    correct,
+    wrong,
+    unanswered,
+    score: round1((correct / TOTAL) * 10),
+    pendingAfter: store.pending.length,
+    answers: answersClean,
+    questionIds
+  });
+  store.attempts.unshift(record);
+  persist();
+  examState.active = false;
+  examState.resultRecord = record;
+  examState.resultFilter = 'all';
+  renderExam();
+  renderReview();
+  renderHistory();
+  updateHeader();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+/* Repaso exclusivo de fallos */
+function reviewIntroHTML() {
+  const pendingQs = QUESTIONS.filter(q => isPending(q.id));
+  const lastReview = store.attempts.find(a => a.type === 'review');
+  const lastHTML = lastReview ? `
+    <div class="last-attempt card-soft">
+      <div>
+        <span class="eyebrow">Último repaso</span>
+        <p>${esc(formatDate(lastReview.date))} · ${lastReview.correct}/${lastReview.total} acertadas · ${lastReview.pendingAfter} pendientes</p>
+      </div>
+      <button type="button" class="btn subtle" id="btn-view-last-review">Ver revisión</button>
+    </div>` : '';
+  if (!pendingQs.length) {
+    return `
+      <div class="success-card card">
+        <div class="success-icon" aria-hidden="true">✓</div>
+        <div>
+          <span class="eyebrow">Repaso de fallos</span>
+          <h2>¡Has superado todos los fallos!</h2>
+          <p>No tienes preguntas pendientes de repaso. Si fallas alguna pregunta en un examen, se guardará aquí automáticamente para que puedas practicarla.</p>
+        </div>
+      </div>
+      ${lastHTML}`;
+  }
+  const pendingList = pendingQs.map(q =>
+    `<li><span class="q-id">#${esc(q.id)}</span><span>${esc(q.pregunta)}</span></li>`
+  ).join('');
+  return `
+    <div class="review-intro card">
+      <div class="review-intro-head">
+        <div>
+          <span class="eyebrow">Repaso exclusivo de fallos</span>
+          <h2>Tienes ${pendingQs.length} pregunta${pendingQs.length === 1 ? '' : 's'} pendiente${pendingQs.length === 1 ? '' : 's'}</h2>
+          <p>Este repaso incluye únicamente las preguntas que has fallado. Cuando aciertes una pregunta, desaparecerá de la lista de pendientes; si vuelves a fallarla, seguirá aquí para que puedas repetir el repaso.</p>
+        </div>
+        <button type="button" class="btn primary btn-lg" id="btn-start-review">Repasar fallos (${pendingQs.length})</button>
+      </div>
+      <div class="pending-box">
+        <h3>Preguntas pendientes</h3>
+        <ul class="pending-list">${pendingList}</ul>
+      </div>
+    </div>
+    ${lastHTML}`;
+}
+
+function reviewActiveHTML() {
+  const q = QUESTIONS[reviewState.order[reviewState.current]];
+  const id = String(q.id);
+  const selected = reviewState.answers[id] || null;
+  const answered = !!selected;
+  const isCorrect = answered && selected === q.respuesta_correcta.letra;
+  const progress = ((reviewState.current + 1) / reviewState.order.length) * 100;
+  const isLast = reviewState.current === reviewState.order.length - 1;
+  const optionsHTML = q.opciones.map(opt => reviewOptionButtonHTML(q, opt, selected)).join('');
+  const feedbackHTML = answered ? `
+    <div class="feedback ${isCorrect ? 'ok' : 'ko'}">
+      <div class="feedback-title">${isCorrect ? '¡Correcto! Esta pregunta ya no está pendiente.' : 'Incorrecto. La pregunta sigue pendiente.'}</div>
+      ${!isCorrect ? `<p class="feedback-correct">La respuesta correcta es <strong>${esc(q.respuesta_correcta.letra)}) ${esc(q.respuesta_correcta.texto)}</strong>.</p>` : ''}
+      <div class="explanation">
+        <span class="exp-label">${esc(EXP_LABEL)}</span>
+        <p>${esc(q.explicacion)}</p>
+      </div>
+    </div>` : '';
+  return `
+    <article class="exam-shell card">
+      <div class="exam-head">
+        <div><span class="pill pill-review">Repaso de fallos</span><span class="muted text-small">Pregunta ${reviewState.current + 1} de ${reviewState.order.length}</span></div>
+        <button type="button" class="btn subtle" id="btn-exit-review">Salir del repaso</button>
+      </div>
+      <div class="progress"><span style="width:${progress}%"></span></div>
+      <div class="question-card">
+        <div class="q-meta">
+          <span class="q-id">Pregunta #${esc(q.id)}</span>
+          <span class="q-answered ${answered ? 'yes' : ''}">${answered ? 'Respondida' : 'Pendiente de repasar'}</span>
+        </div>
+        <h2 class="question-title">${esc(q.pregunta)}</h2>
+        <div class="options" role="group" aria-label="Opciones de respuesta">${optionsHTML}</div>
+        ${feedbackHTML}
+      </div>
+      <div class="nav-row">
+        <span class="nav-status">En este repaso: ${reviewState.correct} acierto${reviewState.correct === 1 ? '' : 's'} · ${reviewState.wrong} fallo${reviewState.wrong === 1 ? '' : 's'}</span>
+        ${answered
+          ? (isLast
+            ? '<button type="button" class="btn primary" id="btn-finish-review">Finalizar repaso</button>'
+            : '<button type="button" class="btn primary" id="btn-next-review">Siguiente pregunta →</button>')
+          : '<span class="muted text-small">Selecciona una opción para continuar</span>'}
+      </div>
+    </article>`;
+}
+
+function reviewSummaryHTML(record) {
+  const pending = store.pending.length;
+  const pct = record.total ? Math.round((record.correct / record.total) * 100) : 0;
+  return `
+    <section class="result-summary card">
+      <div class="result-head">
+        <div>
+          <span class="eyebrow">Repaso finalizado</span>
+          <h2 class="result-title">${pending === 0 ? '¡Has superado todos los fallos!' : 'Repaso completado'}</h2>
+          <p class="muted text-small">${esc(formatDate(record.date))} · ${record.total} pregunta${record.total === 1 ? '' : 's'} en este repaso</p>
+        </div>
+        <div class="score-ring" style="--pct:${pct}%"><div><strong>${record.correct}/${record.total}</strong><span>acertadas</span></div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card ok"><strong>${record.correct}</strong><span>Aciertos</span></div>
+        <div class="stat-card ko"><strong>${record.wrong}</strong><span>Fallos</span></div>
+        <div class="stat-card ${pending === 0 ? 'soft' : 'warn'}"><strong>${pending}</strong><span>Pendientes</span></div>
+        <div class="stat-card neutral"><strong>${formatNota(record.score)}</strong><span>Nota del repaso</span></div>
+      </div>
+      ${pending === 0
+        ? `<div class="banner success"><span class="banner-icon">✓</span><div><strong>¡Has superado todos los fallos!</strong><p>Ya no tienes preguntas pendientes de repaso.</p></div></div>`
+        : `<div class="banner soft"><span class="banner-icon">↻</span><div><strong>Quedan ${pending} pregunta${pending === 1 ? '' : 's'} pendiente${pending === 1 ? '' : 's'}</strong><p>Puedes repetir el repaso tantas veces como necesites hasta acertarlas todas.</p></div></div>`}
+      <div class="result-actions">
+        ${pending > 0 ? `<button type="button" class="btn primary" data-action="go-review">Repasar fallos (${pending})</button>` : ''}
+        <button type="button" class="btn secondary" data-action="new-exam">Hacer un examen</button>
+        <button type="button" class="btn subtle" data-action="go-history">Ver historial</button>
+      </div>
+    </section>`;
+}
+
+function renderReview() {
+  const view = $('#review-view');
+  if (reviewState.active) {
+    view.innerHTML = reviewActiveHTML();
+    bindReviewActive();
+    return;
+  }
+  if (reviewState.finishedRecord) {
+    view.innerHTML = `<div class="result-stack">${reviewSummaryHTML(reviewState.finishedRecord)}<section class="review-section card">${reviewListHTML(reviewState.finishedRecord, reviewState.filter)}</section></div>`;
+    bindReviewResult();
+    return;
+  }
+  view.innerHTML = reviewIntroHTML();
+  bindReviewIntro();
+}
+
+function bindReviewIntro() {
+  const startBtn = $('#btn-start-review');
+  if (startBtn) startBtn.addEventListener('click', startReviewSession);
+  const lastBtn = $('#btn-view-last-review');
+  if (lastBtn) lastBtn.addEventListener('click', () => {
+    const last = store.attempts.find(a => a.type === 'review');
+    if (!last) return;
+    reviewState.active = false;
+    reviewState.finishedRecord = last;
+    reviewState.filter = 'all';
+    renderReview();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+function bindReviewActive() {
+  const view = $('#review-view');
+  $$('.option[data-letter]', view).forEach(btn => btn.addEventListener('click', () => selectReviewAnswer(btn.dataset.letter)));
+  const nextBtn = $('#btn-next-review');
+  if (nextBtn) nextBtn.addEventListener('click', reviewNext);
+  const finishBtn = $('#btn-finish-review');
+  if (finishBtn) finishBtn.addEventListener('click', finishReviewSession);
+  const exitBtn = $('#btn-exit-review');
+  if (exitBtn) exitBtn.addEventListener('click', () => {
+    reviewState.active = false;
+    renderReview();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+function bindReviewResult() {
+  const view = $('#review-view');
+  $$('[data-filter]', view).forEach(btn => btn.addEventListener('click', () => {
+    reviewState.filter = btn.dataset.filter;
+    renderReview();
+  }));
+  const goReview = $('[data-action="go-review"]', view);
+  if (goReview) goReview.addEventListener('click', startReviewSession);
+  const newExam = $('[data-action="new-exam"]', view);
+  if (newExam) newExam.addEventListener('click', () => {
+    examState.active = false;
+    examState.resultRecord = null;
+    examState.resultFilter = 'all';
+    switchTab('exam');
+  });
+  const goHistory = $('[data-action="go-history"]', view);
+  if (goHistory) goHistory.addEventListener('click', () => switchTab('history'));
+}
+
+function startReviewSession() {
+  const pendingIndices = QUESTIONS
+    .map((q, index) => ({ q, index }))
+    .filter(item => isPending(item.q.id))
+    .map(item => item.index);
+  if (!pendingIndices.length) {
+    reviewState.active = false;
+    reviewState.finishedRecord = null;
+    switchTab('review');
+    return;
+  }
+  reviewState.active = true;
+  reviewState.order = pendingIndices;
+  reviewState.current = 0;
+  reviewState.answers = {};
+  reviewState.correct = 0;
+  reviewState.wrong = 0;
+  reviewState.initialCount = pendingIndices.length;
+  reviewState.finishedRecord = null;
+  reviewState.filter = 'all';
+  switchTab('review');
+}
+
+function selectReviewAnswer(letter) {
+  if (!reviewState.active) return;
+  const q = QUESTIONS[reviewState.order[reviewState.current]];
+  const id = String(q.id);
+  if (reviewState.answers[id]) return;
+  reviewState.answers[id] = letter;
+  if (letter === q.respuesta_correcta.letra) {
+    reviewState.correct++;
+    removePending(id);
+  } else {
+    reviewState.wrong++;
+    addPending(id);
+  }
+  persist();
+  renderReview();
+  updateHeader();
+}
+
+function reviewNext() {
+  if (!reviewState.active) return;
+  if (reviewState.current < reviewState.order.length - 1) {
+    reviewState.current++;
+    renderReview();
+  } else {
+    finishReviewSession();
+  }
+}
+
+function finishReviewSession() {
+  if (!reviewState.active) return;
+  const questionIds = reviewState.order.map(index => String(QUESTIONS[index].id));
+  const record = normalizeAttempt({
+    id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+    type: 'review',
+    date: new Date().toISOString(),
+    total: reviewState.initialCount,
+    correct: reviewState.correct,
+    wrong: reviewState.wrong,
+    unanswered: 0,
+    score: reviewState.initialCount ? round1((reviewState.correct / reviewState.initialCount) * 10) : 0,
+    pendingAfter: store.pending.length,
+    answers: { ...reviewState.answers },
+    questionIds
+  });
+  store.attempts.unshift(record);
+  persist();
+  reviewState.active = false;
+  reviewState.finishedRecord = record;
+  reviewState.filter = 'all';
+  renderReview();
+  renderHistory();
+  updateHeader();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+/* Modo estudio */
+function renderStudyList() {
+  const input = $('#study-search');
+  const list = $('#study-list');
+  const countEl = $('#study-count');
+  if (!input || !list || !countEl) return;
+  const term = fold(input.value.trim());
+  const items = QUESTIONS.filter(q => {
+    if (!term) return true;
+    const haystack = [q.pregunta, ...q.opciones.map(o => o.texto), q.explicacion].join(' ');
+    return fold(haystack).includes(term);
+  });
+  countEl.textContent = `Mostrando ${items.length} de ${TOTAL}`;
+  if (!items.length) {
+    list.innerHTML = '<div class="empty-soft">No hay preguntas que coincidan con tu búsqueda.</div>';
+    return;
+  }
+  list.innerHTML = items.map(q => {
+    const options = q.opciones.map(opt => {
+      const isCorrect = opt.letra === q.respuesta_correcta.letra;
+      return `
+        <li class="study-opt ${isCorrect ? 'correct' : ''}">
+          <span class="letter sm">${esc(opt.letra)}</span>
+          <span class="option-text">${esc(opt.texto)}</span>
+          ${isCorrect ? '<span class="tag tag-ok">Correcta</span>' : ''}
+        </li>`;
+    }).join('');
+    return `
+      <article class="study-card card-soft">
+        <span class="q-id">Pregunta #${esc(q.id)}</span>
+        <h3 class="study-question">${esc(q.pregunta)}</h3>
+        <ul class="study-options">${options}</ul>
+        <div class="explanation"><span class="exp-label">${esc(EXP_LABEL)}</span><p>${esc(q.explicacion)}</p></div>
+      </article>`;
+  }).join('');
+}
+
+/* Historial y progreso */
+function attemptRowHTML(attempt) {
+  const typeLabel = attempt.type === 'review' ? 'Repaso' : 'Examen';
+  const title = attempt.type === 'review' ? 'Repaso de fallos' : 'Examen completo';
+  const meta = [
+    `<span class="meta-chip">Nota <strong>${formatNota(attempt.score)}/10</strong></span>`,
+    `<span class="meta-chip">✓ ${attempt.correct} aciertos</span>`,
+    `<span class="meta-chip">✗ ${attempt.wrong} errores</span>`
+  ];
+  if (attempt.type === 'exam' && attempt.unanswered > 0) {
+    meta.push(`<span class="meta-chip">– ${attempt.unanswered} sin responder</span>`);
+  }
+  if (attempt.type === 'review') {
+    meta.push(`<span class="meta-chip">Pendientes: ${attempt.pendingAfter}</span>`);
+  }
+  return `
+    <div class="history-row">
+      <span class="history-type ${attempt.type}">${typeLabel}</span>
+      <div class="history-main">
+        <div class="history-title-line">
+          <strong>${title}</strong>
+          <span class="history-date">${esc(formatDate(attempt.date))}</span>
+        </div>
+        <div class="history-meta">${meta.join('')}</div>
+      </div>
+      <button type="button" class="btn subtle" data-view-attempt="${esc(attempt.id)}">Ver revisión</button>
+    </div>`;
+}
+
+function renderHistory() {
+  const view = $('#history-view');
+  if (!view) return;
+  const exams = store.attempts.filter(a => a.type === 'exam');
+  const reviewAttempts = store.attempts.filter(a => a.type === 'review');
+  const scores = exams.map(a => Number(a.score) || 0);
+  const best = scores.length ? Math.max(...scores) : null;
+  const average = scores.length ? round1(scores.reduce((sum, value) => sum + value, 0) / scores.length) : null;
+  const chartAttempts = exams.slice(0, 12).reverse();
+  const barsHTML = chartAttempts.length
+    ? chartAttempts.map((attempt, index) => {
+        const height = Math.max(8, Math.min(100, Math.round((Number(attempt.score) || 0) * 10)));
+        return `<div class="bar-col" title="${esc(formatDate(attempt.date))} · Nota ${formatNota(attempt.score)}/10">
+          <span class="bar-value">${formatNota(attempt.score)}</span>
+          <div class="bar" style="height:${height}%"></div>
+        </div>`;
+      }).join('')
+    : '<div class="empty-soft" style="width:100%">Aún no has realizado ningún examen completo.</div>';
+  const filtered = store.attempts.filter(a => historyFilter === 'all' || a.type === historyFilter);
+  const countAll = store.attempts.length;
+  const filterButtons = [
+    ['all', 'Todos', countAll],
+    ['exam', 'Exámenes', exams.length],
+    ['review', 'Repasos', reviewAttempts.length]
+  ].map(([key, label, count]) =>
+    `<button type="button" class="filter-chip ${historyFilter === key ? 'active' : ''}" data-history-filter="${key}">${label} <span>${count}</span></button>`
+  ).join('');
+  view.innerHTML = `
+    <div class="history-stack">
+      <section class="progress-card card">
+        <span class="eyebrow">Tu progreso</span>
+        <h2>Historial de estudio</h2>
+        <div class="stats-grid">
+          <div class="stat-card soft"><strong>${exams.length}</strong><span>Exámenes</span></div>
+          <div class="stat-card neutral"><strong>${best === null ? '—' : formatNota(best)}</strong><span>Mejor nota</span></div>
+          <div class="stat-card neutral"><strong>${average === null ? '—' : formatNota(average)}</strong><span>Nota media</span></div>
+          <div class="stat-card ok"><strong>${reviewAttempts.length}</strong><span>Repasos</span></div>
+        </div>
+        <div class="chart-wrap">
+          <span class="chart-title">Evolución de tus últimos exámenes</span>
+          <div class="bars">${barsHTML}</div>
+        </div>
+      </section>
+      <section class="history-card card">
+        <div class="history-head">
+          <div><span class="eyebrow">Intentos guardados</span><h3>Resultados anteriores</h3></div>
+          <div class="filter-group" role="group" aria-label="Filtrar historial">${filterButtons}</div>
+        </div>
+        ${filtered.length
+          ? `<div class="history-list">${filtered.map(attemptRowHTML).join('')}</div>`
+          : '<div class="empty-soft">Todavía no hay resultados guardados. Realiza un examen o un repaso para verlos aquí.</div>'}
+      </section>
+    </div>`;
+  $$('[data-history-filter]', view).forEach(btn => btn.addEventListener('click', () => {
+    historyFilter = btn.dataset.historyFilter;
+    renderHistory();
+  }));
+  $$('[data-view-attempt]', view).forEach(btn => btn.addEventListener('click', () => viewAttempt(btn.dataset.viewAttempt)));
+}
+
+function viewAttempt(attemptId) {
+  const attempt = store.attempts.find(a => String(a.id) === String(attemptId));
+  if (!attempt) return;
+  if (attempt.type === 'review') {
+    reviewState.active = false;
+    reviewState.finishedRecord = attempt;
+    reviewState.filter = 'all';
+    switchTab('review');
+  } else {
+    examState.active = false;
+    examState.resultRecord = attempt;
+    examState.resultFilter = 'all';
+    switchTab('exam');
+  }
+}
+
+/* Navegación y arranque */
+function switchTab(tab) {
+  $$('.tab-btn').forEach(btn => {
+    const active = btn.dataset.tab === tab;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  $$('.panel').forEach(panel => panel.classList.toggle('active', panel.id === 'tab-' + tab));
+  if (tab === 'exam') renderExam();
+  else if (tab === 'review') renderReview();
+  else if (tab === 'study') renderStudyList();
+  else if (tab === 'history') renderHistory();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function init() {
+  $$('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    if (tab === 'exam' && !examState.active) {
+      examState.resultRecord = null;
+      examState.resultFilter = 'all';
+    }
+    if (tab === 'review' && !reviewState.active) {
+      reviewState.finishedRecord = null;
+      reviewState.filter = 'all';
+    }
+    switchTab(tab);
+  }));
+  const studySearch = $('#study-search');
+  if (studySearch) studySearch.addEventListener('input', renderStudyList);
+  updateHeader();
+  renderExam();
+  renderReview();
+  renderStudyList();
+  renderHistory();
+}
+init();
+</script>
+</body>
+</html>
