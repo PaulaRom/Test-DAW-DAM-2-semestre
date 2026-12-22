@@ -612,6 +612,13 @@ footer span { display: inline-block; padding: 8px 14px; border-radius: 999px; ba
   .nav-groups .tab-btn { width: 100%; padding: 9px 10px; }
   .tab-btn[data-tab="practice"] { grid-column: auto; }
 }
+
+/* Navegación completa mediante teclado */
+.option.kbd-current,
+.study-card.kbd-current {
+  outline: 3px solid var(--accent-dark);
+  outline-offset: 2px;
+}
 </style>
 </head>
 <body>
@@ -1627,6 +1634,7 @@ function renderHistory() {
         <div class="history-head">
           <div><span class="eyebrow">Intentos guardados</span><h3>Resultados anteriores</h3></div>
           <div class="filter-group" role="group" aria-label="Filtrar historial">${filterButtons}</div>
+          <button type="button" class="btn subtle" id="btn-clear-history">Borrar todo el historial</button>
         </div>
         ${filtered.length
           ? `<div class="history-list">${filtered.map(attemptRowHTML).join('')}</div>`
@@ -1638,6 +1646,26 @@ function renderHistory() {
     renderHistory();
   }));
   $$('[data-view-attempt]', view).forEach(btn => btn.addEventListener('click', () => viewAttempt(btn.dataset.viewAttempt)));
+  const clearHistoryBtn = $('#btn-clear-history', view);
+  if (clearHistoryBtn) clearHistoryBtn.addEventListener('click', showClearHistoryConfirm);
+}
+
+function showClearHistoryConfirm() {
+  showConfirm({
+    title: 'Borrar todo el historial',
+    message: '¿Seguro que quieres borrar todo el historial? Esta acción no se puede deshacer',
+    confirmLabel: 'Sí, borrar historial',
+    cancelLabel: 'Cancelar',
+    onConfirm: clearHistory
+  });
+}
+
+function clearHistory() {
+  store.attempts = [];
+  historyFilter = 'all';
+  persist();
+  renderHistory();
+  updateHeader();
 }
 
 function viewAttempt(attemptId) {
@@ -1906,6 +1934,293 @@ function init() {
   renderHistory();
 }
 init();
+
+/* Navegación completa mediante teclado */
+(function () {
+  function activeTab() {
+    const button = document.querySelector('.tab-btn.active');
+    return button ? button.dataset.tab : '';
+  }
+
+  function isTextEntry(element) {
+    if (!element || element.nodeType !== 1) return false;
+    if (element.isContentEditable) return true;
+    return !!element.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]');
+  }
+
+  function isInteractive(element) {
+    if (!element || element.nodeType !== 1) return false;
+    return !!element.closest('button, a, summary, input, textarea, select, [role="button"], [contenteditable="true"]');
+  }
+
+  function isOptionButton(element) {
+    return !!(element && element.nodeType === 1 && element.closest('.option[data-letter]'));
+  }
+
+  function optionContext() {
+    const tab = activeTab();
+    if (tab === 'exam' && examState.active) {
+      const view = document.querySelector('#exam-view');
+      if (!view) return null;
+      const q = QUESTIONS[examState.order[examState.current]];
+      const id = String(q.id);
+      return {
+        mode: 'exam', view, q, id,
+        options: Array.from(view.querySelectorAll('.option[data-letter]')),
+        selected: examState.answers[id] || null,
+        locked: false,
+        last: examState.current === TOTAL - 1
+      };
+    }
+    if (tab === 'practice' && practiceState.active) {
+      const view = document.querySelector('#practice-view');
+      if (!view) return null;
+      const q = QUESTIONS[practiceState.order[practiceState.current]];
+      const id = String(q.id);
+      const selected = practiceState.answers[id] || null;
+      return {
+        mode: 'practice', view, q, id,
+        options: Array.from(view.querySelectorAll('.option[data-letter]')),
+        selected,
+        locked: !!selected,
+        last: practiceState.current === practiceState.order.length - 1
+      };
+    }
+    if (tab === 'review' && reviewState.active) {
+      const view = document.querySelector('#review-view');
+      if (!view) return null;
+      const q = QUESTIONS[reviewState.order[reviewState.current]];
+      const id = String(q.id);
+      const selected = reviewState.answers[id] || null;
+      return {
+        mode: 'review', view, q, id,
+        options: Array.from(view.querySelectorAll('.option[data-letter]')),
+        selected,
+        locked: !!selected,
+        last: reviewState.current === reviewState.order.length - 1
+      };
+    }
+    return null;
+  }
+
+  function highlightedIndex(context) {
+    return context.options.findIndex(button => button.classList.contains('kbd-current'));
+  }
+
+  function pendingLetter(context) {
+    const pending = context.view.querySelector('.option.selected[data-kbd-pending="true"]');
+    return pending && !pending.disabled ? pending.dataset.letter : null;
+  }
+
+  function highlightOption(context, index, shouldFocus) {
+    if (!context || !context.options.length) return;
+    const safeIndex = Math.max(0, Math.min(context.options.length - 1, index));
+    document.querySelectorAll('.option.kbd-current').forEach(element => element.classList.remove('kbd-current'));
+    const button = context.options[safeIndex];
+    if (!button) return;
+    button.classList.add('kbd-current');
+    if (shouldFocus && !button.disabled) {
+      try { button.focus({ preventScroll: false }); } catch (error) { button.focus(); }
+    }
+  }
+
+  function initializeHighlight(shouldFocus) {
+    const context = optionContext();
+    if (!context) return;
+    let index = 0;
+    if (context.selected) {
+      const selectedIndex = context.options.findIndex(button => button.dataset.letter === context.selected);
+      if (selectedIndex >= 0) index = selectedIndex;
+    }
+    highlightOption(context, index, shouldFocus);
+  }
+
+  function markPendingSelection(context, index) {
+    const button = context.options[index];
+    if (!button || button.disabled) return;
+    context.options.forEach(option => {
+      option.classList.remove('selected');
+      option.removeAttribute('data-kbd-pending');
+    });
+    button.classList.add('selected');
+    button.setAttribute('data-kbd-pending', 'true');
+    highlightOption(context, index, true);
+  }
+
+  function clearPendingSelection(context) {
+    context.options.forEach(option => {
+      if (option.getAttribute('data-kbd-pending') === 'true') {
+        option.classList.remove('selected');
+        option.removeAttribute('data-kbd-pending');
+      }
+    });
+  }
+
+  function confirmPending(context, letter) {
+    clearPendingSelection(context);
+    if (context.mode === 'exam') {
+      selectExamAnswer(letter);
+      const nextContext = optionContext();
+      if (!nextContext) return;
+      const selectedIndex = nextContext.options.findIndex(option => option.dataset.letter === letter);
+      if (selectedIndex >= 0) highlightOption(nextContext, selectedIndex, true);
+      return;
+    }
+    if (context.mode === 'practice') selectPracticeAnswer(letter);
+    else if (context.mode === 'review') selectReviewAnswer(letter);
+    const nextContext = optionContext();
+    if (!nextContext) return;
+    const feedback = nextContext.view.querySelector('.feedback');
+    if (feedback) {
+      feedback.tabIndex = -1;
+      try { feedback.focus({ preventScroll: true }); } catch (error) { feedback.focus(); }
+    }
+  }
+
+  function advance(context) {
+    if (context.mode === 'exam') {
+      if (context.last) {
+        requestFinishExam();
+      } else {
+        goExam(1);
+        initializeHighlight(true);
+      }
+      return;
+    }
+    if (context.mode === 'practice') {
+      if (context.last) {
+        finishPractice();
+      } else {
+        practiceNext();
+        initializeHighlight(true);
+      }
+      return;
+    }
+    if (context.mode === 'review') {
+      if (context.last) {
+        finishReviewSession();
+      } else {
+        reviewNext();
+        initializeHighlight(true);
+      }
+    }
+  }
+
+  function studyCards() {
+    return Array.from(document.querySelectorAll('#study-list .study-card'));
+  }
+
+  function highlightStudyCard(index) {
+    const cards = studyCards();
+    if (!cards.length) return;
+    const safeIndex = Math.max(0, Math.min(cards.length - 1, index));
+    cards.forEach((card, cardIndex) => card.classList.toggle('kbd-current', cardIndex === safeIndex));
+    const card = cards[safeIndex];
+    if (!card) return;
+    card.tabIndex = -1;
+    try { card.focus({ preventScroll: true }); } catch (error) { card.focus(); }
+    if (card.scrollIntoView) {
+      try { card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+      catch (error) { card.scrollIntoView(false); }
+    }
+  }
+
+  function moveStudy(delta) {
+    const cards = studyCards();
+    if (!cards.length) return;
+    const current = cards.findIndex(card => card.classList.contains('kbd-current'));
+    if (current === -1) highlightStudyCard(delta > 0 ? 0 : cards.length - 1);
+    else highlightStudyCard(current + delta);
+  }
+
+  function enterStudy() {
+    const cards = studyCards();
+    if (!cards.length) return;
+    const current = cards.findIndex(card => card.classList.contains('kbd-current'));
+    if (current === -1) highlightStudyCard(0);
+    else if (current < cards.length - 1) highlightStudyCard(current + 1);
+  }
+
+  document.addEventListener('keydown', function (event) {
+    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+    if (document.querySelector('#modal-root.open')) return;
+
+    const target = event.target;
+    const active = document.activeElement;
+    if (isTextEntry(target) || isTextEntry(active)) return;
+    if (isInteractive(target) && !isOptionButton(target)) return;
+    if (isInteractive(active) && !isOptionButton(active)) return;
+
+    const key = event.key;
+    const isNumber = key === '1' || key === '2' || key === '3' || key === '4';
+    const isArrow = key === 'ArrowUp' || key === 'ArrowDown';
+    const isEnter = key === 'Enter';
+    if (!isNumber && !isArrow && !isEnter) return;
+
+    const tab = activeTab();
+
+    if (tab === 'study') {
+      if (isNumber) return;
+      if (isArrow) {
+        event.preventDefault();
+        moveStudy(key === 'ArrowDown' ? 1 : -1);
+        return;
+      }
+      if (isEnter) {
+        if (isInteractive(target) || isInteractive(active)) return;
+        if (event.repeat) { event.preventDefault(); return; }
+        event.preventDefault();
+        enterStudy();
+      }
+      return;
+    }
+
+    const context = optionContext();
+    if (!context) return;
+
+    if (isNumber) {
+      if (context.locked) return;
+      event.preventDefault();
+      markPendingSelection(context, Number(key) - 1);
+      return;
+    }
+
+    if (isArrow) {
+      if (context.locked) return;
+      event.preventDefault();
+      const current = highlightedIndex(context);
+      const delta = key === 'ArrowDown' ? 1 : -1;
+      if (current === -1) {
+        const anchor = pendingLetter(context) || context.selected;
+        const selectedIndex = anchor
+          ? context.options.findIndex(option => option.dataset.letter === anchor)
+          : -1;
+        const start = selectedIndex >= 0 ? selectedIndex : (delta > 0 ? 0 : context.options.length - 1);
+        highlightOption(context, start, true);
+      } else {
+        highlightOption(context, current + delta, true);
+      }
+      return;
+    }
+
+    if (isEnter) {
+      event.preventDefault();
+      if (event.repeat) return;
+      if (context.locked) {
+        advance(context);
+        return;
+      }
+      const pending = pendingLetter(context);
+      if (pending) {
+        confirmPending(context, pending);
+        return;
+      }
+      if (context.mode === 'exam' && context.selected) {
+        advance(context);
+      }
+    }
+  });
+})();
 </script>
 </body>
 </html>
