@@ -793,6 +793,7 @@ function removePending(id) {
 
 const examState = {
   active: false,
+  reviewMode: false,
   order: [],
   current: 0,
   answers: {},
@@ -1023,7 +1024,8 @@ function examActiveHTML() {
   const id = String(q.id);
   const selected = examState.answers[id] || null;
   const answeredCount = Object.keys(examState.answers).length;
-  const progress = ((examState.current + 1) / TOTAL) * 100;
+  const examTotal = examState.order.length;
+  const progress = ((examState.current + 1) / examTotal) * 100;
   const dots = examState.order.map((qIndex, position) => {
     const dotId = String(QUESTIONS[qIndex].id);
     const classes = ['dot'];
@@ -1031,11 +1033,11 @@ function examActiveHTML() {
     if (position === examState.current) classes.push('current');
     return `<button type="button" class="${classes.join(' ')}" data-goto="${position}" title="Pregunta ${position + 1}" aria-label="Ir a la pregunta ${position + 1}">${position + 1}</button>`;
   }).join('');
-  const isLast = examState.current === TOTAL - 1;
+  const isLast = examState.current === examTotal - 1;
   return `
     <article class="exam-shell card">
       <div class="exam-head">
-        <div><span class="pill">Examen completo</span><span class="muted text-small">Pregunta ${examState.current + 1} de ${TOTAL}</span></div>
+        <div><span class="pill">${examState.reviewMode ? 'Repaso en modo examen' : 'Examen completo'}</span><span class="muted text-small">Pregunta ${examState.current + 1} de ${examTotal}</span></div>
         <button type="button" class="btn subtle" id="btn-finish-exam">Finalizar examen</button>
       </div>
       <div class="progress"><span style="width:${progress}%"></span></div>
@@ -1051,12 +1053,12 @@ function examActiveHTML() {
       </div>
       <div class="nav-row">
         <button type="button" class="btn secondary" id="btn-prev" ${examState.current === 0 ? 'disabled' : ''}>← Anterior</button>
-        <span class="nav-status">${answeredCount} de ${TOTAL} respondidas</span>
+        <span class="nav-status">${answeredCount} de ${examTotal} respondidas</span>
         ${isLast
           ? '<button type="button" class="btn primary" id="btn-finish-exam-bottom">Finalizar examen</button>'
           : '<button type="button" class="btn secondary" id="btn-next">Siguiente →</button>'}
       </div>
-      <details class="dots-wrap" ${TOTAL <= 60 ? 'open' : ''}>
+      <details class="dots-wrap" ${examTotal <= 60 ? 'open' : ''}>
         <summary>Mapa de preguntas</summary>
         <div class="dots">${dots}</div>
       </details>
@@ -1071,7 +1073,7 @@ function examSummaryHTML(record) {
     <section class="result-summary card">
       <div class="result-head">
         <div>
-          <span class="eyebrow">Examen finalizado</span>
+          <span class="eyebrow">${record.type === 'review' ? 'Repaso en modo examen finalizado' : 'Examen finalizado'}</span>
           <h2 class="result-title">${headline}</h2>
           <p class="muted text-small">${esc(formatDate(record.date))} · ${record.total} preguntas</p>
         </div>
@@ -1155,6 +1157,8 @@ function bindExamResult() {
   }));
   const goReview = $('[data-action="go-review"]', view);
   if (goReview) goReview.addEventListener('click', startReviewSession);
+  const goReviewExam = $('[data-action="go-review-exam"]', view);
+  if (goReviewExam) goReviewExam.addEventListener('click', startReviewExam);
   const newExam = $('[data-action="new-exam"]', view);
   if (newExam) newExam.addEventListener('click', () => {
     examState.resultRecord = null;
@@ -1170,6 +1174,7 @@ function bindExamResult() {
 function startExam() {
   const order = QUESTIONS.map((_, index) => index);
   examState.active = true;
+  examState.reviewMode = false;
   examState.order = examState.shuffle ? shuffleArray(order) : order;
   examState.current = 0;
   examState.answers = {};
@@ -1189,7 +1194,7 @@ function selectExamAnswer(letter) {
 function goExam(delta) {
   if (!examState.active) return;
   const next = examState.current + delta;
-  if (next < 0 || next >= TOTAL) return;
+  if (next < 0 || next >= examState.order.length) return;
   examState.current = next;
   renderExam();
 }
@@ -1197,7 +1202,8 @@ function goExam(delta) {
 function requestFinishExam() {
   if (!examState.active) return;
   const answered = Object.keys(examState.answers).length;
-  const missing = TOTAL - answered;
+  const examTotal = examState.order.length;
+  const missing = examTotal - answered;
   if (missing > 0) {
     showConfirm({
       title: `Quedan ${missing} pregunta${missing === 1 ? '' : 's'} sin responder`,
@@ -1213,13 +1219,15 @@ function requestFinishExam() {
 
 function finalizeExam() {
   if (!examState.active) return;
+  const examQuestions = examState.order.map(index => QUESTIONS[index]);
+  const examTotal = examQuestions.length;
   let correct = 0;
   let wrong = 0;
   let unanswered = 0;
   const answersClean = {};
   const correctIds = new Set();
   const wrongIds = new Set();
-  for (const q of QUESTIONS) {
+  for (const q of examQuestions) {
     const id = String(q.id);
     const selected = examState.answers[id] || null;
     if (!selected) { unanswered++; continue; }
@@ -1237,13 +1245,13 @@ function finalizeExam() {
   const questionIds = examState.order.map(index => String(QUESTIONS[index].id));
   const record = normalizeAttempt({
     id: 'a_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-    type: 'exam',
+    type: examState.reviewMode ? 'review' : 'exam',
     date: new Date().toISOString(),
-    total: TOTAL,
+    total: examTotal,
     correct,
     wrong,
     unanswered,
-    score: round1((correct / TOTAL) * 10),
+    score: examTotal ? round1((correct / examTotal) * 10) : 0,
     pendingAfter: store.pending.length,
     answers: answersClean,
     questionIds
@@ -1294,7 +1302,10 @@ function reviewIntroHTML() {
           <h2>Tienes ${pendingQs.length} pregunta${pendingQs.length === 1 ? '' : 's'} pendiente${pendingQs.length === 1 ? '' : 's'}</h2>
           <p>Este repaso incluye únicamente las preguntas que has fallado. Cuando aciertes una pregunta, desaparecerá de la lista de pendientes; si vuelves a fallarla, seguirá aquí para que puedas repetir el repaso.</p>
         </div>
-        <button type="button" class="btn primary btn-lg" id="btn-start-review">Repasar fallos (${pendingQs.length})</button>
+        <div class="hero-actions">
+          <button type="button" class="btn primary btn-lg" id="btn-start-review">Repasar fallos (${pendingQs.length})</button>
+          <button type="button" class="btn secondary btn-lg" id="btn-start-review-exam">Repasar en modo examen (${pendingQs.length})</button>
+        </div>
       </div>
       <div class="pending-box">
         <h3>Preguntas pendientes</h3>
@@ -1373,6 +1384,7 @@ function reviewSummaryHTML(record) {
         : `<div class="banner soft"><span class="banner-icon">↻</span><div><strong>Quedan ${pending} pregunta${pending === 1 ? '' : 's'} pendiente${pending === 1 ? '' : 's'}</strong><p>Puedes repetir el repaso tantas veces como necesites hasta acertarlas todas.</p></div></div>`}
       <div class="result-actions">
         ${pending > 0 ? `<button type="button" class="btn primary" data-action="go-review">Repasar fallos (${pending})</button>` : ''}
+        ${pending > 0 ? `<button type="button" class="btn secondary" data-action="go-review-exam">Repasar en modo examen (${pending})</button>` : ''}
         <button type="button" class="btn secondary" data-action="new-exam">Hacer un examen</button>
         <button type="button" class="btn subtle" data-action="go-history">Ver historial</button>
       </div>
@@ -1398,6 +1410,8 @@ function renderReview() {
 function bindReviewIntro() {
   const startBtn = $('#btn-start-review');
   if (startBtn) startBtn.addEventListener('click', startReviewSession);
+  const startExamBtn = $('#btn-start-review-exam');
+  if (startExamBtn) startExamBtn.addEventListener('click', startReviewExam);
   const lastBtn = $('#btn-view-last-review');
   if (lastBtn) lastBtn.addEventListener('click', () => {
     const last = store.attempts.find(a => a.type === 'review');
@@ -1433,6 +1447,8 @@ function bindReviewResult() {
   }));
   const goReview = $('[data-action="go-review"]', view);
   if (goReview) goReview.addEventListener('click', startReviewSession);
+  const goReviewExam = $('[data-action="go-review-exam"]', view);
+  if (goReviewExam) goReviewExam.addEventListener('click', startReviewExam);
   const newExam = $('[data-action="new-exam"]', view);
   if (newExam) newExam.addEventListener('click', () => {
     examState.active = false;
@@ -1465,6 +1481,30 @@ function startReviewSession() {
   reviewState.finishedRecord = null;
   reviewState.filter = 'all';
   switchTab('review');
+}
+
+function startReviewExam() {
+  const pendingIndices = QUESTIONS
+    .map((q, index) => ({ q, index }))
+    .filter(item => isPending(item.q.id))
+    .map(item => item.index);
+  if (!pendingIndices.length) {
+    examState.active = false;
+    examState.reviewMode = false;
+    examState.resultRecord = null;
+    examState.resultFilter = 'all';
+    switchTab('review');
+    return;
+  }
+  examState.active = true;
+  examState.reviewMode = true;
+  examState.order = pendingIndices;
+  examState.current = 0;
+  examState.answers = {};
+  examState.resultRecord = null;
+  examState.resultFilter = 'all';
+  switchTab('exam');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function selectReviewAnswer(letter) {
@@ -1898,6 +1938,13 @@ function selectPracticeAnswer(letter) {
   const id = String(q.id);
   if (practiceState.answers[id]) return;
   practiceState.answers[id] = letter;
+  if (letter === q.respuesta_correcta.letra) {
+    removePending(id);
+  } else {
+    addPending(id);
+  }
+  persist();
+  updateHeader();
   renderPractice();
 }
 
@@ -2001,7 +2048,7 @@ init();
         options: Array.from(view.querySelectorAll('.option[data-letter]')),
         selected: examState.answers[id] || null,
         locked: false,
-        last: examState.current === TOTAL - 1
+        last: examState.current === examState.order.length - 1
       };
     }
     if (tab === 'practice' && practiceState.active) {
